@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://nidonosara.com/</loc>
+    <lastmod>2026-11-26</lastmod>
+    <image:image><image:loc>https://nidonosara.com/img/hero-2400.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nidonosara.com/img/loft-1-1600.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nidonosara.com/img/loft-3-1600.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nidonosara.com/img/suite-1-1600.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nidonosara.com/img/suite-3-1600.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://nidonosara.com/img/video-poster.jpg</video:thumbnail_loc>
+      <video:title>Nido Hotel Nosara: video tour</video:title>
+      <video:description>A short tour of Nido Hotel Nosara: the coast, the courtyard pool and a Loft Studio.</video:description>
+      <video:content_loc>https://nidonosara.com/video/nido-nosara.mp4</video:content_loc>
+      <video:duration>48</video:duration>
+    </video:video>
+  </url>
+</urlset>
