@@ -7,8 +7,8 @@ Retired copies — do not deploy from them: `~/Downloads/nido-cal`, `~/Downloads
 ## Deploy (Cloudflare Pages, project `nidonosara`, Direct Upload)
 1. Bump `?v=YYYYMMDD` on `styles.css` and `main.js` in `index.html` (and `styles.css` in `404.html`)
    whenever either file changes — Cloudflare tells browsers to cache them for 4 hours.
-2. Zip the *contents* of this folder (not the folder itself), excluding `.git`, `README.md`:
-   `cd ~/Desktop/NIDO/nido-website && zip -r ../nidonosara-deploy.zip . -x '.git/*' 'README.md' '.DS_Store'`
+2. Zip the *contents* of this folder (not the folder itself), excluding `.git`, `README.md`, `checkout-worker/`:
+   `cd ~/Desktop/NIDO/nido-website && zip -r ../nidonosara-deploy.zip . -x '.git/*' 'README.md' '.DS_Store' 'checkout-worker/*'`
 3. Cloudflare → Workers & Pages → nidonosara → Create deployment → **Production** → upload the zip.
 4. Commit: `git add -A && git commit -m "…"`.
 Rollback: Deployments → previous deployment → ⋯ → Rollback.
@@ -21,3 +21,10 @@ Rollback: Deployments → previous deployment → ⋯ → Rollback.
 - Tracking: GA4 `G-1E3CJC6ZQD` loaded directly via gtag; GTM `GTM-WWQ6LX2S` must stay empty of GA4 tags.
   Cross-domain to `secure.thinkreservations.com` is set in GA4's Google tag (GTM-P37KVDSK) settings.
 - ThinkReservations slug: `nidonosara`. Hand-off uses `?startDate=&endDate=&numberOfAdults=`.
+
+## API checkout test (Nov 2026)
+- `test-checkout.html`: internal, unlinked, noindex test of a custom checkout through the ThinkReservations API
+  (availability → card nonce from the browser → create reservation). No GA4/GTM on purpose. Creates REAL bookings.
+- `checkout-worker/worker.js`: separate Cloudflare Worker that holds the Think API key (secrets `THINK_API_KEY`,
+  `TEST_TOKEN`; text var `HOTEL_ID=774890727698`). Deployed by pasting into the Cloudflare dashboard, not part of the Pages zip.
+- Remove `test-checkout.html` (and delete the Worker / expire the key) once the test is done.

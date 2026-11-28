@@ -8,3 +8,7 @@
 
 /video/*
   Cache-Control: public, max-age=2592000
+
+/test-checkout*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
