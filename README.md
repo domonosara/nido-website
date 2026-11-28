@@ -28,3 +28,14 @@ Rollback: Deployments → previous deployment → ⋯ → Rollback.
 - `checkout-worker/worker.js`: separate Cloudflare Worker that holds the Think API key (secrets `THINK_API_KEY`,
   `TEST_TOKEN`; text var `HOTEL_ID=774890727698`). Deployed by pasting into the Cloudflare dashboard, not part of the Pages zip.
 - Remove `test-checkout.html` (and delete the Worker / expire the key) once the test is done.
+
+## Direct checkout (`/book`, built Nov 28 2026; in review, noindex)
+- `book.html` + `book.js` + `book.css`: live availability → room → guest + card → card tokenized in the browser straight
+  to nonce.thinkreservations.com → Worker `POST /api/book` creates the reservation in Think (channel `Online - Direct`).
+- The Worker re-runs the availability search and books its own copy of the chosen offer (browser can't tamper with price/rate).
+- Unknown outcomes (timeouts, 5xx) lock the form and tell the guest to check email: never auto-retry (double-charge risk).
+- `_headers` sets a strict Content-Security-Policy on `/book*`. No GTM on this page (card data). Keep third-party scripts off it.
+- Policy wording on the page (dialog + summary) mirrors the Think terms; change both together. Season = arrival date:
+  Nov 1–Apr 30 → 60 days, May 1–Oct 31 → 30 days.
+- Before launch: Turnstile site key in `book.js` CFG + `TURNSTILE_SECRET` in the Worker; remove `noindex` from `book.html`;
+  point the homepage "Check Availability" buttons to `/book?start=&end=&adults=`; production API key without read:reservation.

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book your stay | Nido Hotel Nosara</title>
+  <meta name="description" content="Book Nido Hotel Nosara direct: live availability, the full price up front, and our best rate.">
+  <!-- REVIEW PHASE: remove this noindex when the checkout goes live -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://nidonosara.com/book">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261128">
+  <link rel="stylesheet" href="book.css?v=20261128">
+  <!-- Analytics: GA4 via gtag only (started in book.js). No GTM on this page: it can inject any script,
+       and this page handles card numbers. Keep third-party scripts here to the minimum. -->
+  <script src="book.js?v=20261128" defer></script>
+</head>
+<body class="bk">
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href="/" aria-label="Nido, Hotel Nosara, home"><span class="logo-word">nido</span><span class="logo-tag">Hotel Nosara</span></a>
+      <span class="bk-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0110 0v2M6 10h12v10H6z"/></svg>Secure booking</span>
+    </div>
+  </header>
+
+  <main class="wrap bk-main">
+    <!-- 1. Search -->
+    <section class="bk-search" aria-labelledby="bk-h">
+      <h1 id="bk-h">Book your stay</h1>
+      <p class="bk-lead">Live availability and the full price up front. Our best rate is always here.</p>
+      <form id="bk-form" class="bk-form" novalidate>
+        <label class="bk-field"><span>Check-in</span><input type="date" id="bk-start" required></label>
+        <label class="bk-field"><span>Check-out</span><input type="date" id="bk-end" required></label>
+        <label class="bk-field"><span>Guests</span>
+          <select id="bk-adults"><option value="1">1 guest</option><option value="2" selected>2 guests</option></select>
+        </label>
+        <button class="btn btn-dark" type="submit">See rooms</button>
+      </form>
+      <p class="bk-note">Rooms sleep up to 2. Travelling with children or a bigger group? <a href="mailto:reservations@nidonosara.com">Email us</a> and we'll sort it out.</p>
+    </section>
+
+    <div id="bk-status" class="bk-status" role="status" aria-live="polite"></div>
+
+    <!-- 2. Results -->
+    <section id="bk-results" class="bk-results" hidden aria-label="Available rooms"></section>
+
+    <!-- 3. Checkout -->
+    <section id="bk-checkout" class="bk-checkout" hidden aria-labelledby="bk-co-h">
+      <div class="bk-co-grid">
+        <form id="bk-pay" class="bk-pay" novalidate autocomplete="on">
+          <h2 id="bk-co-h">Your details</h2>
+          <div class="bk-row">
+            <label class="bk-in"><span>First name</span><input id="g-first" autocomplete="given-name" required></label>
+            <label class="bk-in"><span>Last name</span><input id="g-last" autocomplete="family-name" required></label>
+          </div>
+          <div class="bk-row">
+            <label class="bk-in"><span>Email</span><input id="g-email" type="email" autocomplete="email" inputmode="email" required></label>
+            <label class="bk-in"><span>Phone (WhatsApp is best)</span><input id="g-phone" type="tel" autocomplete="tel" required></label>
+          </div>
+          <label class="bk-in"><span>Street address</span><input id="g-street" autocomplete="street-address" required></label>
+          <div class="bk-row bk-row3">
+            <label class="bk-in"><span>City</span><input id="g-city" autocomplete="address-level2" required></label>
+            <label class="bk-in"><span>State / province</span><input id="g-region" autocomplete="address-level1" required></label>
+            <label class="bk-in"><span>Postal code</span><input id="g-postal" autocomplete="postal-code" required></label>
+          </div>
+          <label class="bk-in"><span>Country</span><input id="g-country" list="countries" autocomplete="country-name" value="United States of America" required></label>
+          <datalist id="countries">
+            <option value="United States of America"><option value="Canada"><option value="Costa Rica"><option value="United Kingdom">
+            <option value="Germany"><option value="France"><option value="Netherlands"><option value="Switzerland"><option value="Spain">
+            <option value="Italy"><option value="Israel"><option value="Australia"><option value="Mexico"><option value="Brazil"><option value="Argentina">
+          </datalist>
+          <label class="bk-in"><span>Arrival time <em>(check-in 3–8 pm)</em></span>
+            <select id="g-arrival"><option value="">Not sure yet</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option><option>After 8:00 PM (we'll arrange it)</option></select>
+          </label>
+          <label class="bk-in"><span>Anything we should know? <em>(optional)</em></span><textarea id="g-notes" rows="3" maxlength="1000" placeholder="Airport transfer, surf lessons, a celebration…"></textarea></label>
+
+          <h2 class="bk-h2">Payment</h2>
+          <p class="bk-small">Your card is sent encrypted straight to our reservation system and never stored on this website.</p>
+          <label class="bk-in"><span>Name on card</span><input id="c-name" autocomplete="cc-name" required></label>
+          <label class="bk-in"><span>Card number</span><input id="c-num" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" required></label>
+          <div class="bk-row">
+            <label class="bk-in"><span>Expiry</span><input id="c-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7" required></label>
+            <label class="bk-in"><span>Security code</span><input id="c-cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="CVV" maxlength="4" required></label>
+          </div>
+
+          <label class="bk-check"><input type="checkbox" id="g-terms" required> <span>I agree to the <button type="button" class="bk-link" id="bk-policy-open">booking terms and cancellation policy</button>.</span></label>
+          <label class="bk-check"><input type="checkbox" id="g-mkt"> <span>Send me occasional news and offers from Nido.</span></label>
+
+          <div id="bk-turnstile" class="bk-turnstile"></div>
+          <div id="bk-error" class="bk-error" role="alert" hidden></div>
+          <button class="btn btn-teak bk-paybtn" id="bk-paybtn" type="submit">Book now</button>
+          <p class="bk-small bk-center">You'll get a confirmation email right away.</p>
+        </form>
+
+        <aside class="bk-summary" id="bk-summary" aria-label="Booking summary"></aside>
+      </div>
+    </section>
+
+    <!-- 4. Confirmation -->
+    <section id="bk-done" class="bk-done" hidden aria-live="polite"></section>
+  </main>
+
+  <dialog id="bk-policy" class="bk-policy" aria-labelledby="bk-policy-h">
+    <button class="bk-x" type="button" aria-label="Close">×</button>
+    <h2 id="bk-policy-h">Booking terms</h2>
+    <h3>Room occupancy</h3>
+    <p>Up to two guests per room. Travelling with children or more than two guests? Contact us and we'll discuss the options.</p>
+    <h3>Check-in and check-out</h3>
+    <p>Check-in is between 3 pm and 8 pm. Check-out is any time before 11 am.</p>
+    <h3>Rates and payment</h3>
+    <ul>
+      <li>Rates are in US dollars. Costa Rica's 13% VAT is added and shown in your total.</li>
+      <li>High season and holidays (November 1 – April 30): 50% is charged when you book; the remaining 50% is charged 60 days before arrival.</li>
+      <li>Green season (May 1 – October 31): 50% is charged when you book; the remaining 50% is charged 30 days before arrival.</li>
+    </ul>
+    <h3>Cancellations and changes</h3>
+    <ul>
+      <li>High season and holidays: cancel more than 60 days before arrival for a full refund of your deposit. Cancellations or changes within 60 days of arrival are non-refundable and 100% of the reservation is charged.</li>
+      <li>Green season: cancel more than 30 days before arrival for a full refund of your deposit. Cancellations or changes within 30 days of arrival are non-refundable and 100% of the reservation is charged.</li>
+      <li>No-shows are charged 100% of the reservation in all seasons.</li>
+      <li>Unused nights after an early departure, late arrivals, and date changes that shorten your stay are not refunded.</li>
+    </ul>
+    <h3>Groups</h3>
+    <p>Reservations made under a group block code have their own, non-refundable terms. Contact us for details.</p>
+  </dialog>
+
+  <footer class="site-footer"><div class="wrap fine">© <span id="year">2026</span> Nido Nosara · <a href="mailto:reservations@nidonosara.com">reservations@nidonosara.com</a></div></footer>
+</body>
+</html>
