@@ -55,6 +55,14 @@ Use only the test date you priced low, then cancel and refund the booking in Thi
   <label>Email<input id="email" type="email" autocomplete="email"></label>
   <label>Phone<input id="phone" type="tel" autocomplete="tel"></label>
 </div>
+<div class="row">
+  <label>Street address<input id="street" autocomplete="street-address" size="28"></label>
+  <label>City<input id="city" autocomplete="address-level2"></label>
+  <label>State/region<input id="region" autocomplete="address-level1" size="8"></label>
+  <label>Postal code<input id="postal" autocomplete="postal-code" size="8"></label>
+  <label>Country<input id="country" value="United States of America" size="24"></label>
+</div>
+<label style="color:#222"><input type="checkbox" id="terms" style="display:inline;margin-right:6px">Guest accepts the hotel's terms and cancellation policy</label>
 
 <h2>3. Card → single-use token (browser talks to Think directly)</h2>
 <p style="font-size:13px;color:#555">The card goes straight from this browser to nonce.thinkreservations.com. It never touches our Worker and is never written to the log.
@@ -90,7 +98,7 @@ Field names for the guest/card/channel are our best guess. If Think rejects them
   const $ = (id) => document.getElementById(id);
   const HOTEL_ID = '774890727698';
   const NONCE_URL = 'https://nonce.thinkreservations.com/businesses/' + HOTEL_ID + '/nonces';
-  let selectedBooking = null, nonceId = null;
+  let selectedBooking = null, nonceId = null, created = false;
   const logLines = [];
 
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -151,7 +159,12 @@ Field names for the guest/card/channel are our best guess. If Think rejects them
       const r = await worker('/api/availabilities?' + q);
       log('Availability ' + q, r.json);
       if (r.status !== 200) return say('searchOut', 'bad', 'Availability failed (HTTP ' + r.status + '). See log.');
-      const opts = findOptions(r.json.body, {}, []);
+      const body = r.json.body;
+      let opts = [];
+      if (Array.isArray(body)) body.forEach((u) => (u.rateTypeAvailabilities || []).forEach((o) => {
+        if (o.booking) opts.push({ unit: (u.unit && u.unit.name) || '?', rate: (o.rateType && o.rateType.name) || 'rate', total: o.total, deposit: o.deposit, taxes: o.taxes, booking: o.booking });
+      }));
+      if (!opts.length) opts = findOptions(body, {}, []);
       if (!opts.length) return say('searchOut', 'info', 'No bookable options returned for those dates. Raw response is in the log.');
       say('searchOut', 'ok', opts.length + ' bookable option(s).');
       opts.forEach((o) => {
@@ -187,17 +200,24 @@ Field names for the guest/card/channel are our best guess. If Think rejects them
   $('buildBtn').onclick = () => {
     if (!selectedBooking) return alert('Select a rate in step 1 first.');
     if (!nonceId) return alert('Get a card token in step 3 first.');
+    if (!$('terms').checked) return alert('Tick the terms box first (Think requires acceptedTermsAndConditions = true).');
+    const v = (id) => $(id).value.trim();
     const body = {
+      channel: 'Online - Custom Checkout Test',
+      acceptedTermsAndConditions: true,
+      customer: { firstName: v('first'), lastName: v('last'), email: v('email'), phone: v('phone'),
+        streetAddress: v('street'), locality: v('city'), region: v('region'), country: v('country'), postalCode: v('postal'),
+        agreedToMarketingEmails: false },
       bookings: [selectedBooking],
-      customer: { firstName: $('first').value.trim(), lastName: $('last').value.trim(), email: $('email').value.trim(), phone: $('phone').value.trim() },
-      creditCardData: { nonce: nonceId },
-      channel: 'Online - Custom Checkout Test'
+      lineItems: [],
+      creditCardData: { type: 'NONCE', nonceId: nonceId }
     };
     $('body').value = JSON.stringify(body, null, 2);
   };
 
   $('createBtn').onclick = async () => {
     let body; try { body = JSON.parse($('body').value); } catch (e) { return alert('Request JSON is invalid: ' + e.message); }
+    if (created) return alert('A reservation was already created from this page. Reload to start over; check Think first so you do not double-book.');
     if (!confirm('Create a REAL reservation and charge the deposit?')) return;
     $('createBtn').disabled = true;
     try {
@@ -206,10 +226,18 @@ Field names for the guest/card/channel are our best guess. If Think rejects them
       log('Create reservation response HTTP ' + r.status, r.json);
       const res = r.json && r.json.body;
       const id = res && (res.id || res.reservationId || (res.reservation && res.reservation.id) || (res.data && res.data.id));
-      if (r.status === 200 && id) { $('resId').value = id; say('createOut', 'ok', 'Reservation created: ' + id + '. Now check your email and Think, then run step 5.'); }
+      const ts = r.json && r.json.thinkStatus;
+      if (r.status === 200 && id) {
+        $('resId').value = id; created = true; $('createBtn').disabled = true;
+        say('createOut', 'ok', 'Created. Confirmation ' + (res.confirmationId || '?') + ' · total ' + money(res.total) + ' · deposit ' + money(res.deposit) +
+          ' · paid ' + money(res.paid) + ' · balance ' + money(res.remainingBalance) + ' · channel ' + (res.channel || '?') + '. Check your email and Think now.');
+      }
+      else if (ts === 424) say('createOut', 'bad', 'Card declined (Think 424). Nothing was created. Get a new card token and try again.');
+      else if (ts === 409) say('createOut', 'bad', 'Not available for those dates (Think 409). Nothing was created.');
+      else if (ts === 400) say('createOut', 'bad', 'Think rejected a field (400). Nothing was created. The errors are in the log.');
       else say('createOut', 'bad', 'Not created (HTTP ' + r.status + (r.json && r.json.thinkStatus ? ', Think ' + r.json.thinkStatus : '') + '). See log. A used token can\'t be reused, so get a new one in step 3 before retrying.');
     } catch (e) { say('createOut', 'bad', e.message); log('Create error', String(e)); }
-    finally { $('createBtn').disabled = false; }
+    finally { if (!created) $('createBtn').disabled = false; }
   };
 
   $('verifyBtn').onclick = async () => {
