@@ -45,13 +45,14 @@ const firstImage = (unit) => {
   return typeof x === 'string' ? x : (x && (x.url || x.src || x.large || x.original)) || (unit && unit.image1) || '';
 };
 
-// Policy (from the hotel's terms): season by arrival date.
-// Nov 1 – Apr 30: balance charged / free cancellation ends 60 days before arrival. May 1 – Oct 31: 30 days.
+// Cancellation policy. MUST match the Cancellation Policy in ThinkReservations (Settings) and the terms dialog in book.html.
+// Current (Nov 28 2026): full stay charged at booking (Think BAR deposit = 100%); cancel at least 14 days before arrival
+// for a full refund; within 14 days, no-shows and early departures are non-refundable.
+const POLICY = { freeCancelDays: 14 };
 function policyFor(start) {
-  const m = parseISO(start).getMonth() + 1;
-  const days = (m >= 11 || m <= 4) ? 60 : 30;
-  const cutoff = addDays(start, -days);            // from this date on: non-refundable, balance charged
-  return { days, cutoff, lastFreeDay: addDays(cutoff, -1), refundable: todayISO() < cutoff };
+  const days = POLICY.freeCancelDays;
+  const lastFreeDay = addDays(start, -days);       // "at least 14 days before arrival" → this day is the last free day
+  return { days, lastFreeDay, cutoff: addDays(lastFreeDay, 1), refundable: todayISO() <= lastFreeDay };
 }
 
 // ---------- State ----------
@@ -197,10 +198,9 @@ function renderSummary() {
     '<div class="bk-sum-line total"><span>Total</span><span>' + usd(o.total) + '</span></div>' +
     '<div class="bk-sum-line today"><span>Due today</span><span>' + usd(o.deposit) + '</span></div>' +
     '<div class="bk-sum-note">' + (rem < 0.01 ? '<strong>Paid in full today.</strong>' :
-      'Remaining <strong>' + usd(rem) + '</strong> charged to the same card ' +
-      (todayISO() < p.cutoff ? 'on <strong>' + esc(fmtDate(p.cutoff, { month: 'long', day: 'numeric', year: 'numeric' })) + '</strong>.' : 'before arrival.')) + '</div>' +
+      'Remaining <strong>' + usd(rem) + '</strong> due before arrival.') + '</div>' +
     '<div class="bk-sum-note">' + (p.refundable
-      ? '<strong>Free cancellation until ' + esc(fmtDate(p.lastFreeDay, { month: 'long', day: 'numeric' })) + '</strong>: your deposit is refunded in full. After that the stay is non-refundable.'
+      ? '<strong>Free cancellation until ' + esc(fmtDate(p.lastFreeDay, { month: 'long', day: 'numeric' })) + '</strong> for a full refund. After that, the stay is non-refundable.'
       : '<strong>Non-refundable.</strong> This stay is within ' + p.days + ' days of arrival, so it can’t be cancelled or refunded.') + '</div>' +
     '<button class="btn btn-light bk-change" type="button" id="bk-change">Change room or dates</button></div>';
   $('bk-change').addEventListener('click', () => {
@@ -338,8 +338,8 @@ function done(res) {
   $('bk-done').innerHTML = '<h2>You’re booked.</h2><p>Confirmation number</p><div class="bk-conf">' + esc(res.confirmationId || '') + '</div>' +
     '<p><strong>' + esc(g.name) + '</strong> · ' + esc(fmtDate(st.start)) + ' → ' + esc(fmtDate(st.end)) + ' · ' + plural(st.adults, 'guest', 'guests') + '</p>' +
     '<p>Paid today: <strong>' + usd(res.paid) + '</strong> of ' + usd(res.total) +
-      (rem > 0.009 ? '. The remaining ' + usd(rem) + ' will be charged to the same card ' +
-        (todayISO() < p.cutoff ? 'on ' + esc(fmtDate(p.cutoff, { month: 'long', day: 'numeric', year: 'numeric' })) : 'before arrival') + '.' : '.') + '</p>' +
+      (rem > 0.009 ? '. The remaining ' + usd(rem) + ' is due before arrival.' : '.') + '</p>' +
+    '<p>' + (p.refundable ? 'Free cancellation until ' + esc(fmtDate(p.lastFreeDay, { month: 'long', day: 'numeric', year: 'numeric' })) + ' for a full refund.' : 'This booking is non-refundable.') + '</p>' +
     '<p>A confirmation email is on its way to <strong>' + esc($('g-email').value) + '</strong>. Check-in is 3–8 pm.</p>' +
     '<p>Want us to plan surf lessons, transfers or dinner reservations? Reply to the confirmation email or write to <a href="mailto:' + CFG.email + '">' + CFG.email + '</a>.</p>';
   $('bk-done').hidden = false;

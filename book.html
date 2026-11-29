@@ -13,10 +13,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261128">
-  <link rel="stylesheet" href="book.css?v=20261128">
+  <link rel="stylesheet" href="book.css?v=20261128b">
   <!-- Analytics: GA4 via gtag only (started in book.js). No GTM on this page: it can inject any script,
        and this page handles card numbers. Keep third-party scripts here to the minimum. -->
-  <script src="book.js?v=20261128" defer></script>
+  <script src="book.js?v=20261128b" defer></script>
 </head>
 <body class="bk">
   <header class="site-header">
@@ -73,7 +73,7 @@
             <option value="Italy"><option value="Israel"><option value="Australia"><option value="Mexico"><option value="Brazil"><option value="Argentina">
           </datalist>
           <label class="bk-in"><span>Arrival time <em>(check-in 3–8 pm)</em></span>
-            <select id="g-arrival"><option value="">Not sure yet</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option><option>After 8:00 PM (we'll arrange it)</option></select>
+            <select id="g-arrival"><option value="">Not sure yet</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option><option>After 8:00 PM (no problem, we'll arrange it)</option></select>
           </label>
           <label class="bk-in"><span>Anything we should know? <em>(optional)</em></span><textarea id="g-notes" rows="3" maxlength="1000" placeholder="Airport transfer, surf lessons, a celebration…"></textarea></label>
 
@@ -106,25 +106,14 @@
   <dialog id="bk-policy" class="bk-policy" aria-labelledby="bk-policy-h">
     <button class="bk-x" type="button" aria-label="Close">×</button>
     <h2 id="bk-policy-h">Booking terms</h2>
+    <h3>Payment</h3>
+    <p>The full stay, including Costa Rica's 13% VAT, is charged when you book. Rates are per night in US dollars; VAT is added and shown in your total.</p>
+    <h3>Cancellation</h3>
+    <p>Cancel at least 14 days before arrival for a full refund. Cancellations or changes within 14 days of arrival, no-shows and early departures are non-refundable.</p>
     <h3>Room occupancy</h3>
     <p>Up to two guests per room. Travelling with children or more than two guests? Contact us and we'll discuss the options.</p>
     <h3>Check-in and check-out</h3>
-    <p>Check-in is between 3 pm and 8 pm. Check-out is any time before 11 am.</p>
-    <h3>Rates and payment</h3>
-    <ul>
-      <li>Rates are in US dollars. Costa Rica's 13% VAT is added and shown in your total.</li>
-      <li>High season and holidays (November 1 – April 30): 50% is charged when you book; the remaining 50% is charged 60 days before arrival.</li>
-      <li>Green season (May 1 – October 31): 50% is charged when you book; the remaining 50% is charged 30 days before arrival.</li>
-    </ul>
-    <h3>Cancellations and changes</h3>
-    <ul>
-      <li>High season and holidays: cancel more than 60 days before arrival for a full refund of your deposit. Cancellations or changes within 60 days of arrival are non-refundable and 100% of the reservation is charged.</li>
-      <li>Green season: cancel more than 30 days before arrival for a full refund of your deposit. Cancellations or changes within 30 days of arrival are non-refundable and 100% of the reservation is charged.</li>
-      <li>No-shows are charged 100% of the reservation in all seasons.</li>
-      <li>Unused nights after an early departure, late arrivals, and date changes that shorten your stay are not refunded.</li>
-    </ul>
-    <h3>Groups</h3>
-    <p>Reservations made under a group block code have their own, non-refundable terms. Contact us for details.</p>
+    <p>Check-in is between 3 pm and 8 pm. Arriving later is no problem: let us know and we'll make arrangements. Check-out is any time before 11 am.</p>
   </dialog>
 
   <footer class="site-footer"><div class="wrap fine">© <span id="year">2026</span> Nido Nosara · <a href="mailto:reservations@nidonosara.com">reservations@nidonosara.com</a></div></footer>

@@ -35,7 +35,7 @@ Rollback: Deployments → previous deployment → ⋯ → Rollback.
 - The Worker re-runs the availability search and books its own copy of the chosen offer (browser can't tamper with price/rate).
 - Unknown outcomes (timeouts, 5xx) lock the form and tell the guest to check email: never auto-retry (double-charge risk).
 - `_headers` sets a strict Content-Security-Policy on `/book*`. No GTM on this page (card data). Keep third-party scripts off it.
-- Policy wording on the page (dialog + summary) mirrors the Think terms; change both together. Season = arrival date:
-  Nov 1–Apr 30 → 60 days, May 1–Oct 31 → 30 days.
+- Policy wording on the page (dialog + summary) mirrors the Think terms; change both together. Current policy: full stay
+  charged at booking (Think BAR deposit 100%), free cancellation until 14 days before arrival (`POLICY` in book.js).
 - Before launch: Turnstile site key in `book.js` CFG + `TURNSTILE_SECRET` in the Worker; remove `noindex` from `book.html`;
   point the homepage "Check Availability" buttons to `/book?start=&end=&adults=`; production API key without read:reservation.
