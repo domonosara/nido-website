@@ -9,10 +9,6 @@
 /video/*
   Cache-Control: public, max-age=2592000
 
-/test-checkout*
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store
-
 /book*
   Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com https://challenges.cloudflare.com; connect-src 'self' https://nido-checkout.bricoh.workers.dev https://nonce.thinkreservations.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
   Cache-Control: no-cache

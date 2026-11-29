@@ -1,6 +1,5 @@
-// Nido Nosara: booking search for ThinkReservations.
-// Change the shortname here AND in the hard-coded links in index.html
-// (search for "secure.thinkreservations.com/nidonosara").
+// Nido Nosara: booking search. Since Nov 2026 all "Book" buttons go to our own checkout at /book
+// (book.html, which books through the ThinkReservations API). TR_BASE stays for reference/fallback only.
 const TR_SHORTNAME = 'nidonosara';
 const TR_BASE = `https://secure.thinkreservations.com/${TR_SHORTNAME}/reservations`;
 
@@ -33,14 +32,15 @@ const track = (event, data = {}) => {
 const HOLIDAY = { from: '12-23', to: '01-01', nights: 1 };
 const defaultNights = (iso) => { const md = iso.slice(5); return (md >= HOLIDAY.from || md <= HOLIDAY.to) ? HOLIDAY.nights : 1; };
 
-// ThinkReservations' own parameter names: the snake_case form works but is redirected, and a redirect can drop _gl.
+// Our own checkout (/book). It reads start/end/adults and searches straight away.
+const BOOK_PAGE = '/book';
 function bookingUrl(adultsOverride) {
   const adults = adultsOverride || adultsEl.value || 2;
   if (startEl.value && endEl.value) {
-    const q = new URLSearchParams({ startDate: startEl.value, endDate: endEl.value, numberOfAdults: adults });
-    return `${TR_BASE}/availability?${q}`;
+    const q = new URLSearchParams({ start: startEl.value, end: endEl.value, adults });
+    return `${BOOK_PAGE}?${q}`;
   }
-  return TR_BASE;
+  return BOOK_PAGE;
 }
 
 // ---- Date-range calendar ------------------------------------------------

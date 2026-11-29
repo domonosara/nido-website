@@ -1,19 +1,16 @@
-// Nido checkout-test Worker: holds the ThinkReservations API key server-side.
+// Nido checkout Worker: holds the ThinkReservations API key server-side.
 // NOT an open proxy: only the fixed routes below are forwarded.
 // Card data never passes through here; the browser sends the card directly to
 // nonce.thinkreservations.com and only the single-use nonce id comes through.
 //
 // Settings → Variables and Secrets:
 //   THINK_API_KEY (secret)  Restricted API key for Nido (rk_live_…)
-//   TEST_TOKEN    (secret)  any long random string; required to create/read reservations
 //   HOTEL_ID      (text)    774890727698
-//   TURNSTILE_SECRET (secret, required before launch) Cloudflare Turnstile secret for /api/book
+//   TURNSTILE_SECRET (secret, required) Cloudflare Turnstile secret for /api/book
 //
 // Public route: POST /api/book  (the real checkout; channel "Online - Direct").
-// Test-only routes (need X-Test-Token): POST /api/reservations, GET /api/reservations/:id
 
 const API = 'https://api.thinkreservations.com';
-const SPEC = 'https://developers.thinkreservations.com/external.openapi.json';
 const ALLOWED_ORIGINS = ['https://nidonosara.com', 'https://www.nidonosara.com'];
 
 export default {
@@ -24,7 +21,7 @@ export default {
     const cors = {
       'Access-Control-Allow-Origin': okOrigin ? origin : ALLOWED_ORIGINS[0],
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Test-Token',
+      'Access-Control-Allow-Headers': 'Content-Type',
       'Vary': 'Origin',
     };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -45,7 +42,6 @@ export default {
       const text = await r.text();
       return json(JSON.stringify({ thinkStatus: r.status, body: safeParse(text) }), r.ok ? 200 : 502);
     };
-    const testGate = () => env.TEST_TOKEN && req.headers.get('X-Test-Token') === env.TEST_TOKEN;
 
     try {
       // Live priced availability
@@ -61,23 +57,6 @@ export default {
         return relay(await think(`/v1/hotels/${hotel}/availabilities?${q}`));
       }
 
-      // Hotel info (policies, currency)
-      if (req.method === 'GET' && url.pathname === '/api/hotel') {
-        return relay(await think(`/v1/hotels/${hotel}`));
-      }
-
-      // Request schema for creating a reservation, pulled from Think's OpenAPI spec
-      if (req.method === 'GET' && url.pathname === '/api/schema') {
-        const r = await fetch(SPEC);
-        if (!r.ok) return json({ error: `spec fetch ${r.status}` }, 502);
-        const spec = await r.json();
-        const out = {};
-        for (const [path, ops] of Object.entries(spec.paths || {})) {
-          if (/reservations$/.test(path) && ops.post) out[`POST ${path}`] = resolve(ops.post, spec, 0);
-        }
-        return json(out);
-      }
-
       // REAL CHECKOUT. Public, so it trusts nothing from the browser except the guest's choices:
       // it re-runs the availability search and books the server's own copy of the chosen offer.
       if (req.method === 'POST' && url.pathname === '/api/book') {
@@ -87,7 +66,8 @@ export default {
         let b; try { b = JSON.parse(raw); } catch { return json({ error: 'bad_json' }, 400); }
 
         // Bot / card-testing protection
-        if (env.TURNSTILE_SECRET) {
+        if (!env.TURNSTILE_SECRET) return json({ error: 'not_configured' }, 503);   // never take bookings without bot protection
+        {
           const form = new FormData();
           form.append('secret', env.TURNSTILE_SECRET);
           form.append('response', String(b.turnstileToken || ''));
@@ -157,22 +137,6 @@ export default {
         return json({ error: 'unknown', thinkStatus: cr.status }, 502);
       }
 
-      // Create reservation (test-gated)
-      if (req.method === 'POST' && url.pathname === '/api/reservations') {
-        if (!testGate()) return json({ error: 'bad or missing X-Test-Token' }, 403);
-        const body = await req.text();
-        if (body.length > 20000) return json({ error: 'body too large' }, 413);
-        if (hasCardNumber(body)) return json({ error: 'refusing: body looks like it contains a card number; send only the nonce id' }, 400);
-        return relay(await think(`/v1/hotels/${hotel}/reservations`, { method: 'POST', body }));
-      }
-
-      // Read a reservation back to verify deposit / channel / status (test-gated)
-      const m = url.pathname.match(/^\/api\/reservations\/([A-Za-z0-9_-]{1,64})$/);
-      if (req.method === 'GET' && m) {
-        if (!testGate()) return json({ error: 'bad or missing X-Test-Token' }, 403);
-        return relay(await think(`/v1/hotels/${hotel}/reservations/${m[1]}`));
-      }
-
       return json({ error: 'not found' }, 404);
     } catch (e) {
       return json({ error: String(e && e.message || e) }, 500);
@@ -192,14 +156,3 @@ function hasCardNumber(t) {
 }
 function safeParse(t) { try { return JSON.parse(t); } catch { return t; } }
 function clampInt(v, d, lo, hi) { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; }
-function resolve(node, spec, depth) {
-  if (depth > 12 || node === null || typeof node !== 'object') return node;
-  if (Array.isArray(node)) return node.map((n) => resolve(n, spec, depth + 1));
-  if (node.$ref && node.$ref.startsWith('#/')) {
-    const target = node.$ref.slice(2).split('/').reduce((o, k) => (o || {})[k], spec);
-    return { $refName: node.$ref.split('/').pop(), ...resolve(target, spec, depth + 1) };
-  }
-  const o = {};
-  for (const [k, v] of Object.entries(node)) o[k] = resolve(v, spec, depth + 1);
-  return o;
-}

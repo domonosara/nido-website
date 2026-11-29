@@ -201,7 +201,7 @@
         "@type": "ReserveAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://secure.thinkreservations.com/nidonosara/reservations",
+          "urlTemplate": "https://nidonosara.com/book",
           "actionPlatform": [
             "https://schema.org/DesktopWebPlatform",
             "https://schema.org/MobileWebPlatform"
@@ -325,8 +325,8 @@
         <a href="#contact">Contact</a>
       </nav>
 
-      <!-- ThinkReservations search. The form builds a link to the booking engine; without JavaScript it still submits to the same page. -->
-      <form class="booking" id="booking" action="https://secure.thinkreservations.com/nidonosara/reservations/availability" method="get" aria-label="Check Availability">
+      <!-- Booking search. Goes to our checkout at /book (which books through ThinkReservations); without JavaScript the form still submits there. -->
+      <form class="booking" id="booking" action="/book" method="get" aria-label="Check Availability">
         <label class="field">
           <span>Check-in</span>
           <input type="date" name="start_date" id="start_date" required>
@@ -356,7 +356,7 @@
         <h1>Your little nest near the beach.</h1>
         <p class="lede">Thirteen rooms nested around a courtyard pool, each with its own kitchen, A/C and high-speed Wi-Fi. Breakfast next door at Sunrise Café, or a five-minute walk to the beach.</p>
         <div class="hero-actions">
-          <a class="btn btn-light" href="https://secure.thinkreservations.com/nidonosara/reservations" data-book data-source="hero">Check Availability</a>
+          <a class="btn btn-light" href="/book" data-book data-source="hero">Check Availability</a>
           <!-- <span class="from">From $XX / night</span> -->
         </div>
       </div>
@@ -437,7 +437,7 @@
           <ul class="chips">
             <li>Queen bed</li><li>A/C</li><li>Kitchenette</li><li>Private patio</li><li>High-speed Wi-Fi</li><li>Daily housekeeping</li>
           </ul>
-          <a class="btn btn-dark" href="https://secure.thinkreservations.com/nidonosara/reservations" data-book data-source="room_card" data-item="loft_studio">Check Availability</a>
+          <a class="btn btn-dark" href="/book" data-book data-source="room_card" data-item="loft_studio">Check Availability</a>
         </article>
         <article class="room-card">
           <div class="slider" aria-roledescription="carousel" aria-label="The Suite photos">
@@ -461,7 +461,7 @@
           <ul class="chips">
             <li>Separate bedroom</li><li>Full kitchen</li><li>A/C</li><li>Walk-in shower</li><li>High-speed Wi-Fi</li><li>Daily housekeeping</li>
           </ul>
-          <div class="card-actions"><a class="btn btn-dark" href="https://secure.thinkreservations.com/nidonosara/reservations" data-book data-source="room_card" data-item="suite">Check Availability</a>
+          <div class="card-actions"><a class="btn btn-dark" href="/book" data-book data-source="room_card" data-item="suite">Check Availability</a>
             <button class="btn btn-outline tour-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch the suite tour</button>
           </div>
         </article>
@@ -520,7 +520,7 @@
     <section class="wrap book" id="book">
       <h2>Book direct.</h2>
       <p>Our best rate is always here, with no booking-site fees.</p>
-      <a class="btn btn-teak" href="https://secure.thinkreservations.com/nidonosara/reservations" data-book data-source="book_section">Check Availability</a>
+      <a class="btn btn-teak" href="/book" data-book data-source="book_section">Check Availability</a>
     </section>
   </main>
 
@@ -542,12 +542,12 @@
         <a href="mailto:reservations@nidonosara.com">reservations@nidonosara.com</a>
         <!-- <a href="https://wa.me/506XXXXXXXX">WhatsApp</a> -->
         <!-- <a href="https://instagram.com/nidonosara">Instagram</a> -->
-        <a href="https://secure.thinkreservations.com/nidonosara/reservations" data-book data-source="footer">Book a room</a>
+        <a href="/book" data-book data-source="footer">Book a room</a>
       </div>
     </div>
     <div class="wrap fine">© <span id="year">2026</span> Nido Nosara</div>
   </footer>
 
-  <script src="main.js?v=20261128" defer></script>
+  <script src="main.js?v=20261129" defer></script>
 </body>
 </html>
