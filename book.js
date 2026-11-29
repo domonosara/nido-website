@@ -7,7 +7,7 @@
 const CFG = {
   worker: 'https://nido-checkout.bricoh.workers.dev',
   hotelId: '774890727698',
-  turnstileSiteKey: '',            // set after creating the Turnstile widget in Cloudflare (required before launch)
+  turnstileSiteKey: '0x4AAAAAAGXruGDK2neASvhd',   // Cloudflare Turnstile widget "Nido checkout" (secret is TURNSTILE_SECRET in the Worker)
   ga4: 'G-1E3CJC6ZQD',
   email: 'reservations@nidonosara.com',
   thinkEngine: 'https://secure.thinkreservations.com/nidonosara/reservations/availability',
