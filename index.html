@@ -35,10 +35,9 @@
   <meta property="og:url" content="https://nidonosara.com/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#F5F1E8">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261128">
+  <link rel="preload" href="/fonts/bricolage-grotesque-700-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261129">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -349,7 +348,7 @@
 
   <main id="main">
     <section class="hero">
-      <img src="img/hero-1600.jpg" srcset="img/hero-1000.jpg 1000w, img/hero-1600.jpg 1600w, img/hero-2400.jpg 2400w" width="2400" height="1600" sizes="100vw" alt="Nido's courtyard: a long lap pool between two rows of wood-clad studios, under a large guanacaste tree" fetchpriority="high">
+      <picture><source type="image/avif" srcset="img/hero-1000.avif 1000w, img/hero-1600.avif 1600w, img/hero-2400.avif 2400w" sizes="100vw"><img src="img/hero-1600.jpg" srcset="img/hero-1000.jpg 1000w, img/hero-1600.jpg 1600w, img/hero-2400.jpg 2400w" width="2400" height="1600" sizes="100vw" alt="Nido's courtyard: a long lap pool between two rows of wood-clad studios, under a large guanacaste tree" fetchpriority="high"></picture>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="wrap hero-copy">
         <p class="eyebrow">Nosara · Costa Rica</p>
@@ -418,14 +417,14 @@
         <article class="room-card">
           <div class="slider" aria-roledescription="carousel" aria-label="Loft Studio photos">
             <ul class="slides">
-            <li class="slide"><img src="img/loft-1-1000.jpg" srcset="img/loft-1-1000.jpg 1000w, img/loft-1-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Hardwood staircase up to the sleeping loft, with kitchenette and dining bar below"></li>
-            <li class="slide"><img src="img/loft-2-1000.jpg" srcset="img/loft-2-1000.jpg 1000w, img/loft-2-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Loft studio living area with dining bar and armchair" loading="lazy"></li>
-            <li class="slide"><img src="img/loft-3-1000.jpg" srcset="img/loft-3-1000.jpg 1000w, img/loft-3-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Queen bed in the air-conditioned sleeping loft" loading="lazy"></li>
-            <li class="slide"><img src="img/loft-4-1000.jpg" srcset="img/loft-4-1000.jpg 1000w, img/loft-4-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Sleeping loft looking down over the railing" loading="lazy"></li>
-            <li class="slide"><img src="img/loft-5-1000.jpg" srcset="img/loft-5-1000.jpg 1000w, img/loft-5-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Kitchenette with gas cooktop, sink and open shelving" loading="lazy"></li>
-            <li class="slide"><img src="img/loft-6-1000.jpg" srcset="img/loft-6-1000.jpg 1000w, img/loft-6-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Kitchenette under the stairs with double sink" loading="lazy"></li>
-            <li class="slide"><img src="img/loft-7-1000.jpg" srcset="img/loft-7-1000.jpg 1000w, img/loft-7-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Bathroom with shower, sink and towels" loading="lazy"></li>
-            <li class="slide"><img src="img/loft-8-1000.jpg" srcset="img/loft-8-1000.jpg 1000w, img/loft-8-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Private wood-walled patio with a table for two, opening onto the pool" loading="lazy"></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/loft-1-1000.avif 1000w, img/loft-1-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/loft-1-1000.jpg" srcset="img/loft-1-1000.jpg 1000w, img/loft-1-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Hardwood staircase up to the sleeping loft, with kitchenette and dining bar below"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/loft-2-1000.avif 1000w, img/loft-2-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/loft-2-1000.jpg" srcset="img/loft-2-1000.jpg 1000w, img/loft-2-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Loft studio living area with dining bar and armchair" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/loft-3-1000.avif 1000w, img/loft-3-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/loft-3-1000.jpg" srcset="img/loft-3-1000.jpg 1000w, img/loft-3-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Queen bed in the air-conditioned sleeping loft" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/loft-4-1000.avif 1000w, img/loft-4-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/loft-4-1000.jpg" srcset="img/loft-4-1000.jpg 1000w, img/loft-4-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Sleeping loft looking down over the railing" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/loft-5-1000.avif 1000w, img/loft-5-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/loft-5-1000.jpg" srcset="img/loft-5-1000.jpg 1000w, img/loft-5-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Kitchenette with gas cooktop, sink and open shelving" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/loft-6-1000.avif 1000w, img/loft-6-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/loft-6-1000.jpg" srcset="img/loft-6-1000.jpg 1000w, img/loft-6-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Kitchenette under the stairs with double sink" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/loft-7-1000.avif 1000w, img/loft-7-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/loft-7-1000.jpg" srcset="img/loft-7-1000.jpg 1000w, img/loft-7-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Bathroom with shower, sink and towels" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/loft-8-1000.avif 1000w, img/loft-8-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/loft-8-1000.jpg" srcset="img/loft-8-1000.jpg 1000w, img/loft-8-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Private wood-walled patio with a table for two, opening onto the pool" loading="lazy"></picture></li>
             </ul>
             <button class="slide-btn prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
             <button class="slide-btn next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -442,14 +441,14 @@
         <article class="room-card">
           <div class="slider" aria-roledescription="carousel" aria-label="The Suite photos">
             <ul class="slides">
-            <li class="slide"><img src="img/suite-1-1000.jpg" srcset="img/suite-1-1000.jpg 1000w, img/suite-1-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite living room with sofa and dining table, open to the kitchen"></li>
-            <li class="slide"><img src="img/suite-2-1000.jpg" srcset="img/suite-2-1000.jpg 1000w, img/suite-2-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite living room with sofa, rug and work table" loading="lazy"></li>
-            <li class="slide"><img src="img/suite-3-1000.jpg" srcset="img/suite-3-1000.jpg 1000w, img/suite-3-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite bedroom with queen bed and air-conditioning" loading="lazy"></li>
-            <li class="slide"><img src="img/suite-4-1000.jpg" srcset="img/suite-4-1000.jpg 1000w, img/suite-4-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite bedroom with wardrobe and woven wall decor" loading="lazy"></li>
-            <li class="slide"><img src="img/suite-5-1000.jpg" srcset="img/suite-5-1000.jpg 1000w, img/suite-5-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite kitchen with oven, cooktop and full-size fridge" loading="lazy"></li>
-            <li class="slide"><img src="img/suite-6-1000.jpg" srcset="img/suite-6-1000.jpg 1000w, img/suite-6-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite dining table and chairs" loading="lazy"></li>
-            <li class="slide"><img src="img/suite-7-1000.jpg" srcset="img/suite-7-1000.jpg 1000w, img/suite-7-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite walk-in shower with grab bar" loading="lazy"></li>
-            <li class="slide"><img src="img/suite-8-1000.jpg" srcset="img/suite-8-1000.jpg 1000w, img/suite-8-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Entrance to the suite, with the courtyard pool beyond" loading="lazy"></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/suite-1-1000.avif 1000w, img/suite-1-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/suite-1-1000.jpg" srcset="img/suite-1-1000.jpg 1000w, img/suite-1-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite living room with sofa and dining table, open to the kitchen"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/suite-2-1000.avif 1000w, img/suite-2-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/suite-2-1000.jpg" srcset="img/suite-2-1000.jpg 1000w, img/suite-2-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite living room with sofa, rug and work table" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/suite-3-1000.avif 1000w, img/suite-3-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/suite-3-1000.jpg" srcset="img/suite-3-1000.jpg 1000w, img/suite-3-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite bedroom with queen bed and air-conditioning" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/suite-4-1000.avif 1000w, img/suite-4-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/suite-4-1000.jpg" srcset="img/suite-4-1000.jpg 1000w, img/suite-4-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite bedroom with wardrobe and woven wall decor" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/suite-5-1000.avif 1000w, img/suite-5-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/suite-5-1000.jpg" srcset="img/suite-5-1000.jpg 1000w, img/suite-5-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite kitchen with oven, cooktop and full-size fridge" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/suite-6-1000.avif 1000w, img/suite-6-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/suite-6-1000.jpg" srcset="img/suite-6-1000.jpg 1000w, img/suite-6-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite dining table and chairs" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/suite-7-1000.avif 1000w, img/suite-7-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/suite-7-1000.jpg" srcset="img/suite-7-1000.jpg 1000w, img/suite-7-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Suite walk-in shower with grab bar" loading="lazy"></picture></li>
+            <li class="slide"><picture><source type="image/avif" srcset="img/suite-8-1000.avif 1000w, img/suite-8-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/suite-8-1000.jpg" srcset="img/suite-8-1000.jpg 1000w, img/suite-8-1600.jpg 1600w" width="1000" height="667" sizes="(max-width: 860px) 100vw, 50vw" alt="Entrance to the suite, with the courtyard pool beyond" loading="lazy"></picture></li>
             </ul>
             <button class="slide-btn prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
             <button class="slide-btn next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -479,7 +478,7 @@
             <div><dt>Free parking</dt><dd>On site</dd></div>
           </dl>
         </div>
-        <img src="img/courtyard-1600.jpg" srcset="img/courtyard-1000.jpg 1000w, img/courtyard-1600.jpg 1600w" width="1600" height="1067" sizes="(max-width: 860px) 100vw, 50vw" alt="Courtyard with bean bags and potted plants beside the pool" loading="lazy">
+        <picture><source type="image/avif" srcset="img/courtyard-1000.avif 1000w, img/courtyard-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/courtyard-1600.jpg" srcset="img/courtyard-1000.jpg 1000w, img/courtyard-1600.jpg 1600w" width="1600" height="1067" sizes="(max-width: 860px) 100vw, 50vw" alt="Courtyard with bean bags and potted plants beside the pool" loading="lazy"></picture>
       </div>
     </section>
 

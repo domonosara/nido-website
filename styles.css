@@ -1,3 +1,8 @@
+/* Self-hosted fonts (were Google Fonts; self-hosting removes a render-blocking request) */
+@font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/bricolage-grotesque-700-800.woff2') format('woff2'); font-weight: 700 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('/fonts/figtree-var.woff2') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap; }
+picture { display: contents; }
+
 :root {
   --ground: #F5F1E8;
   --ink: #1F2A22;
@@ -57,7 +62,7 @@ p { margin: 0; }
 
 /* Hero */
 .hero { position: relative; min-height: min(78vh, 720px); display: flex; align-items: flex-end; overflow: hidden; }
-.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero > img, .hero > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,28,22,0.55) 0%, rgba(20,28,22,0.15) 55%, rgba(20,28,22,0) 75%), linear-gradient(180deg, rgba(20,28,22,0) 35%, rgba(20,28,22,0.7) 100%); }
 .hero-copy { position: relative; width: 100%; padding-bottom: 64px; padding-top: 120px; color: #fff; display: flex; flex-direction: column; gap: 18px; }
 .eyebrow { font-size: 14px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; }

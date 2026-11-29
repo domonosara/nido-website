@@ -17,6 +17,9 @@ Rollback: Deployments → previous deployment → ⋯ → Rollback.
 - `main.js` — booking search: date-range calendar (ported from Domo's `src/main.js`, `Cal` module),
   hand-off to `/book` via `goToBooking()`, events via `track()`.
   Minimum stay: `HOLIDAY.nights = 1` (Nido has no minimum stay in ThinkReservations).
+- Fonts are self-hosted in `fonts/` (Bricolage Grotesque 700–800, Figtree variable); no Google Fonts request.
+- Photos: each `img/*.jpg` used on the page has an `.avif` twin served via `<picture>` (JPG is the fallback and is still used for og:image, schema and sitemap).
+  New photo? Add both: `python3 -c "from PIL import Image; Image.open('img/x.jpg').save('img/x.avif','AVIF',quality=50)"`.
 - `styles.css` — site styles; calendar rules at the end (`.date-btn`, `.cal…`, phone bottom sheet ≤680px).
 - Tracking: GA4 `G-1E3CJC6ZQD` loaded directly via gtag; GTM `GTM-WWQ6LX2S` must stay empty of GA4 tags.
   Cross-domain to `secure.thinkreservations.com` is set in GA4's Google tag (GTM-P37KVDSK) settings.
