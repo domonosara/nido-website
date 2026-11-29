@@ -61,7 +61,7 @@ export default {
       // it re-runs the availability search and books the server's own copy of the chosen offer.
       if (req.method === 'POST' && url.pathname === '/api/book') {
         const raw = await req.text();
-        if (raw.length > 20000) return json({ error: 'too_large' }, 413);
+        if (raw.length > 30000) return json({ error: 'too_large' }, 413);
         if (hasCardNumber(raw)) return json({ error: 'card_number_in_body' }, 400);
         let b; try { b = JSON.parse(raw); } catch { return json({ error: 'bad_json' }, 400); }
 
@@ -76,10 +76,16 @@ export default {
           if (!tv.success) return json({ error: 'verification_failed' }, 403);
         }
 
+        // Cart: 1–4 rooms, each with its own stay. (Older single-room requests are accepted too.)
         const ymd = /^\d{4}-\d{2}-\d{2}$/;
-        const s = String(b.startDate || ''), e = String(b.endDate || '');
-        const adults = clampInt(b.adults, 0, 0, 6);
-        if (!ymd.test(s) || !ymd.test(e) || s >= e || adults < 1 || adults > 2) return json({ error: 'bad_stay' }, 400);
+        const rawItems = Array.isArray(b.items) ? b.items
+          : [{ startDate: b.startDate, endDate: b.endDate, adults: b.adults, unitKey: b.unitKey, rateTypeId: b.rateTypeId }];
+        if (!rawItems.length || rawItems.length > 4) return json({ error: 'bad_cart' }, 400);
+        const items = rawItems.map((it) => ({
+          s: String(it.startDate || ''), e: String(it.endDate || ''), adults: clampInt(it.adults, 0, 0, 6),
+          unitKey: String(it.unitKey || ''), rateTypeId: String(it.rateTypeId || ''),
+        }));
+        if (items.some((it) => !ymd.test(it.s) || !ymd.test(it.e) || it.s >= it.e || it.adults < 1 || it.adults > 2)) return json({ error: 'bad_stay' }, 400);
         if (b.acceptedTerms !== true) return json({ error: 'terms_not_accepted' }, 400);
         if (!/^[0-9a-f-]{20,64}$/i.test(String(b.nonceId || ''))) return json({ error: 'bad_payment_token' }, 400);
 
@@ -94,30 +100,37 @@ export default {
         const missing = ['firstName', 'lastName', 'email', 'phone', 'streetAddress', 'locality', 'region', 'country', 'postalCode'].filter((k) => !customer[k]);
         if (missing.length || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email)) return json({ error: 'bad_customer', fields: missing }, 400);
 
-        // Re-run the search; book only an offer Think returns for exactly this stay.
-        const q = new URLSearchParams({ start_date: s, end_date: e, number_of_adults: String(adults), number_of_children: '0', number_of_pets: '0' });
-        const ar = await think(`/v1/hotels/${hotel}/availabilities?${q}`);
-        if (!ar.ok) return json({ error: 'availability_failed', thinkStatus: ar.status }, 502);
-        const avail = await ar.json();
-        const want = { unitKey: String(b.unitKey || ''), rateTypeId: String(b.rateTypeId || '') };
-        let offer = null;
-        for (const u of Array.isArray(avail) ? avail : []) {
-          const unit = u.unit || {};
-          const key = String(unit.roomTypeId || unit.id || unit.name || '');
-          for (const o of u.rateTypeAvailabilities || []) {
-            if (!o.booking) continue;
-            const rid = String((o.rateType && o.rateType.id) || o.booking.rateTypeId || '');
-            if (key === want.unitKey && rid === want.rateTypeId) { offer = o; break; }
+        // Re-run the search for each stay; book only offers Think returns for exactly that stay.
+        const searches = new Map();
+        const bookings = [];
+        for (const it of items) {
+          const sk = it.s + '|' + it.e + '|' + it.adults;
+          if (!searches.has(sk)) {
+            const q = new URLSearchParams({ start_date: it.s, end_date: it.e, number_of_adults: String(it.adults), number_of_children: '0', number_of_pets: '0' });
+            const ar = await think(`/v1/hotels/${hotel}/availabilities?${q}`);
+            if (!ar.ok) return json({ error: 'availability_failed', thinkStatus: ar.status }, 502);
+            searches.set(sk, await ar.json());
           }
-          if (offer) break;
+          let offer = null;
+          for (const u of Array.isArray(searches.get(sk)) ? searches.get(sk) : []) {
+            const unit = u.unit || {};
+            const key = String(unit.roomTypeId || unit.id || unit.name || '');
+            for (const o of u.rateTypeAvailabilities || []) {
+              if (!o.booking) continue;
+              const rid = String((o.rateType && o.rateType.id) || o.booking.rateTypeId || '');
+              if (key === it.unitKey && rid === it.rateTypeId) { offer = o; break; }
+            }
+            if (offer) break;
+          }
+          if (!offer) return json({ error: 'sold_out' }, 409);
+          bookings.push(JSON.parse(JSON.stringify(offer.booking)));   // a copy per room; Think assigns the rooms
         }
-        if (!offer) return json({ error: 'sold_out' }, 409);
 
         const body = {
           channel: env.CHANNEL || 'Online - Direct',
           acceptedTermsAndConditions: true,
           customer,
-          bookings: [offer.booking],
+          bookings,
           lineItems: [],
           creditCardData: { type: 'NONCE', nonceId: String(b.nonceId) },
           arrivalTime: str(b.arrivalTime, 40) || undefined,
@@ -128,7 +141,7 @@ export default {
         const res = safeParse(text);
         if (cr.status === 201 || cr.status === 200) {
           return json({ ok: true, confirmationId: res.confirmationId, total: res.total, taxes: res.taxes, subTotal: res.subTotal,
-            deposit: res.deposit, paid: res.paid, remainingBalance: res.remainingBalance, startDate: s, endDate: e });
+            deposit: res.deposit, paid: res.paid, remainingBalance: res.remainingBalance, rooms: bookings.length });
         }
         if (cr.status === 424) return json({ error: 'declined' }, 402);
         if (cr.status === 409) return json({ error: 'sold_out' }, 409);

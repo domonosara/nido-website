@@ -12,10 +12,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261128">
-  <link rel="stylesheet" href="book.css?v=20261129">
+  <link rel="stylesheet" href="book.css?v=20261129c">
   <!-- Analytics: GA4 via gtag only (started in book.js). No GTM on this page: it can inject any script,
        and this page handles card numbers. Keep third-party scripts here to the minimum. -->
-  <script src="book.js?v=20261129b" defer></script>
+  <script src="book.js?v=20261129c" defer></script>
 </head>
 <body class="bk">
   <header class="site-header">
@@ -27,7 +27,7 @@
 
   <main class="wrap bk-main">
     <!-- 1. Search -->
-    <section class="bk-search" aria-labelledby="bk-h">
+    <section class="bk-search" id="bk-search-sec" aria-labelledby="bk-h">
       <h1 id="bk-h">Book your stay</h1>
       <p class="bk-lead">Live availability and the full price up front. Our best rate is always here.</p>
       <form id="bk-form" class="bk-form" novalidate>
@@ -42,6 +42,7 @@
     </section>
 
     <div id="bk-status" class="bk-status" role="status" aria-live="polite"></div>
+    <div id="bk-cartbar" class="bk-cartbar" hidden></div>
 
     <!-- 2. Results -->
     <section id="bk-results" class="bk-results" hidden aria-label="Available rooms"></section>
@@ -71,10 +72,10 @@
             <option value="Germany"><option value="France"><option value="Netherlands"><option value="Switzerland"><option value="Spain">
             <option value="Italy"><option value="Israel"><option value="Australia"><option value="Mexico"><option value="Brazil"><option value="Argentina">
           </datalist>
-          <label class="bk-in"><span>Arrival time <em>(check-in 3–8 pm)</em></span>
-            <select id="g-arrival"><option value="">Not sure yet</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option><option>After 8:00 PM (no problem, we'll arrange it)</option></select>
-          </label>
-          <label class="bk-in"><span>Anything we should know? <em>(optional)</em></span><textarea id="g-notes" rows="3" maxlength="1000" placeholder="Airport transfer, surf lessons, a celebration…"></textarea></label>
+          <details class="bk-more">
+            <summary>Add a request <em>(optional)</em></summary>
+            <label class="bk-in"><span class="visually-hidden">Your request</span><textarea id="g-notes" rows="3" maxlength="1000" placeholder="Arriving late, airport transfer, surf lessons, a celebration…"></textarea></label>
+          </details>
 
           <h2 class="bk-h2">Payment</h2>
           <p class="bk-small">Your card is sent encrypted straight to our reservation system and never stored on this website.</p>

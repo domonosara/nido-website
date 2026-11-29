@@ -56,7 +56,9 @@ function policyFor(start) {
 }
 
 // ---------- State ----------
-const st = { start: '', end: '', adults: 2, groups: [], chosen: null, busy: false, locked: false, tsWidget: null };
+// cart: rooms the guest is booking together (one reservation, one payment). Each keeps its own stay.
+const MAX_ROOMS = 4;
+const st = { start: '', end: '', adults: 2, groups: [], cart: [], busy: false, locked: false, tsWidget: null };
 
 // ---------- 1. Search ----------
 const startEl = $('bk-start'), endEl = $('bk-end'), adultsEl = $('bk-adults');
@@ -94,7 +96,8 @@ async function search() {
   if (e <= s) return status('Check-out must be after check-in.', true);
   st.start = s; st.end = e; st.adults = Number(adultsEl.value);
   history.replaceState(null, '', '?start=' + s + '&end=' + e + '&adults=' + st.adults);
-  $('bk-checkout').hidden = true; $('bk-done').hidden = true;
+  if (st.locked) return;
+  $('bk-checkout').hidden = true; $('bk-cartbar').hidden = true;
   status('Checking live availability…');
   track('search', { check_in: s, check_out: e, guests: st.adults, source: 'book_page' });
   let data;
@@ -154,9 +157,10 @@ function renderResults() {
     const rates = g.offers.map((o, oi) => '<div class="bk-rate">' +
       '<div><div class="bk-rate-name">' + esc(o.rateName) + '</div>' +
       '<div class="bk-price-lines">' + usd(o.perNight) + ' / night + 13% VAT · ' +
-        (p.refundable ? 'Free cancellation until ' + esc(fmtDate(p.lastFreeDay, { month: 'short', day: 'numeric' })) : 'Non-refundable') + '</div></div>' +
+        (p.refundable ? 'Free cancellation until ' + esc(fmtDate(p.lastFreeDay, { month: 'short', day: 'numeric' }))
+          : 'Non-refundable: arrival is within ' + p.days + ' days') + '</div></div>' +
       '<div class="bk-price">' + usd(o.total) + ' <small>total incl. VAT</small></div>' +
-      '<button class="btn btn-dark" type="button" data-g="' + gi + '" data-o="' + oi + '">Book this room</button></div>').join('');
+      '<button class="btn btn-dark" type="button" data-g="' + gi + '" data-o="' + oi + '">' + (st.cart.length ? 'Add this room' : 'Book this room') + '</button></div>').join('');
     return '<article class="bk-room">' + (g.img ? '<img src="' + esc(g.img) + '" alt="' + esc(g.name) + '" loading="lazy">' : '<div></div>') +
       '<div class="bk-room-body"><h2>' + esc(g.name) + '</h2>' +
       // No "X left" label: Think sells Nido by room type, so the search returns one entry per type, not a room count.
@@ -165,51 +169,92 @@ function renderResults() {
       '<p>' + esc(g.blurb) + '</p>' + rates + '</div></article>';
   }).join('');
   el.hidden = false;
+  renderCartBar();
   el.querySelectorAll('button[data-g]').forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.g), Number(b.dataset.o))));
   track('view_item_list', { item_list_name: 'rooms', items: st.groups.map((g) => ({ item_id: g.key, item_name: g.name, price: g.offers[0].total })) });
 }
 
-// ---------- 2. Choose ----------
+// ---------- 2. Cart + checkout ----------
+const itemFor = (c) => ({ item_id: c.group.key, item_name: c.group.name, item_variant: c.offer.rateName, price: c.offer.total, quantity: 1 });
+const cartTotals = () => st.cart.reduce((t, c) => ({ price: t.price + c.offer.price, fees: t.fees + c.offer.fees, taxes: t.taxes + c.offer.taxes,
+  total: t.total + c.offer.total, deposit: t.deposit + c.offer.deposit }), { price: 0, fees: 0, taxes: 0, total: 0, deposit: 0 });
+
 function choose(gi, oi) {
+  if (st.cart.length >= MAX_ROOMS) return status('You can book up to ' + MAX_ROOMS + ' rooms online. For more, <a href="mailto:' + CFG.email + '">email us</a>.', true);
   const g = st.groups[gi], o = g.offers[oi];
-  st.chosen = { group: g, offer: o };
-  $('bk-results').hidden = true;
+  st.cart.push({ stay: { start: st.start, end: st.end, adults: st.adults }, group: { key: g.key, name: g.name, img: g.img }, offer: o });
+  track('select_item', { items: [itemFor(st.cart[st.cart.length - 1])] });
+  showCheckout();
+}
+
+function showCheckout() {
+  if (!st.cart.length) return backToRooms();
+  $('bk-results').hidden = true; $('bk-cartbar').hidden = true; status('');
   renderSummary();
   $('bk-checkout').hidden = false;
   $('bk-error').hidden = true;
   $('bk-checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
   mountTurnstile();
-  const item = { item_id: g.key, item_name: g.name, item_variant: o.rateName, price: o.total, quantity: 1 };
-  track('select_item', { items: [item] });
-  track('begin_checkout', { currency: 'USD', value: o.total, items: [item] });
+  track('begin_checkout', { currency: 'USD', value: cartTotals().total, items: st.cart.map(itemFor) });
+}
+
+function backToRooms() {
+  if (st.busy || st.locked) return;
+  $('bk-checkout').hidden = true;
+  if (st.groups.length) { renderResults(); $('bk-results').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else { renderCartBar(); $('bk-search-sec').scrollIntoView({ behavior: 'smooth' }); }
+}
+
+function renderCartBar() {
+  const bar = $('bk-cartbar');
+  if (!st.cart.length || !$('bk-checkout').hidden) { bar.hidden = true; return; }
+  bar.innerHTML = '<span><strong>' + plural(st.cart.length, 'room', 'rooms') + '</strong> in your booking · ' + usd(cartTotals().total) +
+    '. Pick another room below, or change the dates above to add a room for different dates.</span>' +
+    '<button class="btn btn-dark" type="button" id="bk-tocheckout">Continue to checkout</button>';
+  bar.hidden = false;
+  $('bk-tocheckout').addEventListener('click', showCheckout);
+}
+
+function cancelLine(stay, long) {
+  const p = policyFor(stay.start);
+  const opt = long ? { month: 'long', day: 'numeric' } : { month: 'short', day: 'numeric' };
+  return p.refundable
+    ? '<strong>Free cancellation until ' + esc(fmtDate(p.lastFreeDay, opt)) + '</strong> for a full refund. After that, it’s non-refundable.'
+    : '<strong>Non-refundable.</strong> Arrival is less than ' + p.days + ' days away, and our policy is no refunds within ' + p.days + ' days of arrival.';
 }
 
 function renderSummary() {
-  const { group: g, offer: o } = st.chosen;
-  const n = nightsBetween(st.start, st.end);
-  const p = policyFor(st.start);
-  const rem = Math.max(0, Math.round((o.total - o.deposit) * 100) / 100);
-  $('bk-paybtn').textContent = 'Pay ' + usd(o.deposit) + ' and book';
-  $('bk-summary').innerHTML = (g.img ? '<img src="' + esc(g.img) + '" alt="">' : '') +
-    '<div class="bk-sum-body"><h3>' + esc(g.name) + '</h3>' +
-    '<div class="bk-sum-note">' + esc(fmtDate(st.start)) + ' → ' + esc(fmtDate(st.end)) + '<br>' +
-      plural(n, 'night', 'nights') + ' · ' + plural(st.adults, 'guest', 'guests') + ' · ' + esc(o.rateName) + '</div>' +
-    '<div class="bk-sum-line"><span>Room (' + plural(n, 'night', 'nights') + ')</span><span>' + usd(o.price) + '</span></div>' +
-    (o.fees ? '<div class="bk-sum-line"><span>Fees</span><span>' + usd(o.fees) + '</span></div>' : '') +
-    '<div class="bk-sum-line"><span>13% VAT</span><span>' + usd(o.taxes) + '</span></div>' +
-    '<div class="bk-sum-line total"><span>Total</span><span>' + usd(o.total) + '</span></div>' +
-    '<div class="bk-sum-line today"><span>Due today</span><span>' + usd(o.deposit) + '</span></div>' +
-    '<div class="bk-sum-note">' + (rem < 0.01 ? '<strong>Paid in full today.</strong>' :
-      'Remaining <strong>' + usd(rem) + '</strong> due before arrival.') + '</div>' +
-    '<div class="bk-sum-note">' + (p.refundable
-      ? '<strong>Free cancellation until ' + esc(fmtDate(p.lastFreeDay, { month: 'long', day: 'numeric' })) + '</strong> for a full refund. After that, the stay is non-refundable.'
-      : '<strong>Non-refundable.</strong> This stay is within ' + p.days + ' days of arrival, so it can’t be cancelled or refunded.') + '</div>' +
-    '<button class="btn btn-light bk-change" type="button" id="bk-change">Change room or dates</button></div>';
-  $('bk-change').addEventListener('click', () => {
+  const t = cartTotals();
+  const rem = Math.max(0, Math.round((t.total - t.deposit) * 100) / 100);
+  const multi = st.cart.length > 1;
+  $('bk-paybtn').textContent = payLabel();
+  const rooms = st.cart.map((c, i) => {
+    const n = nightsBetween(c.stay.start, c.stay.end);
+    return '<div class="bk-sum-room">' +
+      '<div class="bk-sum-room-head"><h3>' + esc(c.group.name) + '</h3>' +
+        (multi ? '<button type="button" class="bk-link bk-remove" data-i="' + i + '">Remove</button>' : '') + '</div>' +
+      '<div class="bk-sum-note">' + esc(fmtDate(c.stay.start)) + ' → ' + esc(fmtDate(c.stay.end)) + '<br>' +
+        plural(n, 'night', 'nights') + ' · ' + plural(c.stay.adults, 'guest', 'guests') + ' · ' + esc(c.offer.rateName) + '</div>' +
+      '<div class="bk-sum-line"><span>Room (' + plural(n, 'night', 'nights') + ')</span><span>' + usd(c.offer.price) + '</span></div>' +
+      '<div class="bk-sum-note bk-cancel">' + cancelLine(c.stay, true) + '</div></div>';
+  }).join('');
+  $('bk-summary').innerHTML = (!multi && st.cart[0].group.img ? '<img src="' + esc(st.cart[0].group.img) + '" alt="">' : '') +
+    '<div class="bk-sum-body">' + rooms +
+    (t.fees ? '<div class="bk-sum-line"><span>Fees</span><span>' + usd(t.fees) + '</span></div>' : '') +
+    '<div class="bk-sum-line"><span>13% VAT</span><span>' + usd(t.taxes) + '</span></div>' +
+    '<div class="bk-sum-line total"><span>Total' + (multi ? ' (' + st.cart.length + ' rooms)' : '') + '</span><span>' + usd(t.total) + '</span></div>' +
+    '<div class="bk-sum-line today"><span>Due today</span><span>' + usd(t.deposit) + '</span></div>' +
+    '<div class="bk-sum-note">' + (rem < 0.01 ? '<strong>Paid in full today.</strong>' : 'Remaining <strong>' + usd(rem) + '</strong> due before arrival.') + '</div>' +
+    '<div class="bk-sum-actions">' +
+      (st.cart.length < MAX_ROOMS ? '<button class="btn btn-light" type="button" id="bk-addroom">+ Add another room</button>' : '') +
+      (!multi ? '<button class="btn btn-light" type="button" id="bk-change">Change room or dates</button>' : '') +
+    '</div></div>';
+  const add = $('bk-addroom'); if (add) add.addEventListener('click', backToRooms);
+  const chg = $('bk-change'); if (chg) chg.addEventListener('click', () => { if (st.busy || st.locked) return; st.cart = []; backToRooms(); });
+  $('bk-summary').querySelectorAll('.bk-remove').forEach((b) => b.addEventListener('click', () => {
     if (st.busy || st.locked) return;
-    $('bk-checkout').hidden = true; $('bk-results').hidden = false;
-    $('bk-results').scrollIntoView({ behavior: 'smooth' });
-  });
+    st.cart.splice(Number(b.dataset.i), 1); renderSummary();
+  }));
 }
 
 // ---------- Turnstile (bot / card-testing protection) ----------
@@ -234,7 +279,7 @@ const luhn = (s) => { let sum = 0, alt = false; for (let i = s.length - 1; i >= 
 
 function showError(html) { const e = $('bk-error'); e.innerHTML = html; e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 function clearCard() { cNum.value = ''; cCvv.value = ''; }
-function payLabel() { return 'Pay ' + usd(st.chosen.offer.deposit) + ' and book'; }
+function payLabel() { return 'Pay ' + usd(cartTotals().deposit) + ' and book'; }
 
 function validate() {
   const bad = [];
@@ -266,7 +311,7 @@ async function tokenizeCard() {
 
 $('bk-pay').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (st.busy || st.locked || !st.chosen) return;
+  if (st.busy || st.locked || !st.cart.length) return;
   $('bk-error').hidden = true;
   const bad = validate();
   if (bad.length) {
@@ -276,9 +321,8 @@ $('bk-pay').addEventListener('submit', async (e) => {
   }
   if (CFG.turnstileSiteKey && !turnstileToken()) return showError('One moment: we’re running a quick security check. Try again in a few seconds.');
 
-  const { group: g, offer: o } = st.chosen;
   const btn = $('bk-paybtn'); st.busy = true; btn.disabled = true;
-  track('add_payment_info', { currency: 'USD', value: o.total });
+  track('add_payment_info', { currency: 'USD', value: cartTotals().total });
 
   // a) Card → Think, straight from the browser.
   let nonceId;
@@ -297,8 +341,8 @@ $('bk-pay').addEventListener('submit', async (e) => {
     r = await fetch(CFG.worker + '/api/book', {
       method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        startDate: st.start, endDate: st.end, adults: st.adults, unitKey: g.key, rateTypeId: o.rateTypeId, nonceId,
-        acceptedTerms: true, turnstileToken: turnstileToken(), arrivalTime: $('g-arrival').value, specialRequests: $('g-notes').value,
+        items: st.cart.map((c) => ({ startDate: c.stay.start, endDate: c.stay.end, adults: c.stay.adults, unitKey: c.group.key, rateTypeId: c.offer.rateTypeId })),
+        nonceId, acceptedTerms: true, turnstileToken: turnstileToken(), specialRequests: $('g-notes').value,
         customer: { firstName: $('g-first').value, lastName: $('g-last').value, email: $('g-email').value, phone: $('g-phone').value,
           streetAddress: $('g-street').value, locality: $('g-city').value, region: $('g-region').value, postalCode: $('g-postal').value,
           country: $('g-country').value, agreedToMarketingEmails: $('g-mkt').checked },
@@ -322,8 +366,8 @@ $('bk-pay').addEventListener('submit', async (e) => {
   resetTurnstile();
   if (r.status === 402) return showError('Your card was declined. Nothing has been charged. Please try another card.');
   if (r.status === 409) {
-    showError('Sorry, that room was just booked for these dates. Nothing has been charged. <button type="button" class="bk-link" id="bk-research">See what’s still available</button>.');
-    $('bk-research').addEventListener('click', () => search());
+    showError('Sorry, ' + (st.cart.length > 1 ? 'one of these rooms is' : 'that room is') + ' no longer available for those dates. Nothing has been charged. <button type="button" class="bk-link" id="bk-research">See what’s still available</button>.');
+    $('bk-research').addEventListener('click', () => { st.cart = []; search(); });
     return;
   }
   if (r.status === 403) return showError('Our security check didn’t go through. Please try again. Nothing has been charged.');
@@ -332,22 +376,20 @@ $('bk-pay').addEventListener('submit', async (e) => {
 
 // ---------- 4. Done ----------
 function done(res) {
-  const { group: g, offer: o } = st.chosen;
   st.locked = true; st.busy = false;
-  $('bk-checkout').hidden = true; $('bk-results').hidden = true; status('');
+  $('bk-checkout').hidden = true; $('bk-results').hidden = true; $('bk-cartbar').hidden = true; status('');
   const rem = Number(res.remainingBalance);
-  const p = policyFor(st.start);
+  const rooms = st.cart.map((c) => '<li><strong>' + esc(c.group.name) + '</strong> · ' + esc(fmtDate(c.stay.start)) + ' → ' + esc(fmtDate(c.stay.end)) +
+    ' · ' + plural(c.stay.adults, 'guest', 'guests') + '<br><span class="bk-small">' + cancelLine(c.stay, true) + '</span></li>').join('');
   $('bk-done').innerHTML = '<h2>You’re booked.</h2><p>Confirmation number</p><div class="bk-conf">' + esc(res.confirmationId || '') + '</div>' +
-    '<p><strong>' + esc(g.name) + '</strong> · ' + esc(fmtDate(st.start)) + ' → ' + esc(fmtDate(st.end)) + ' · ' + plural(st.adults, 'guest', 'guests') + '</p>' +
+    '<ul class="bk-done-rooms">' + rooms + '</ul>' +
     '<p>Paid today: <strong>' + usd(res.paid) + '</strong> of ' + usd(res.total) +
       (rem > 0.009 ? '. The remaining ' + usd(rem) + ' is due before arrival.' : '.') + '</p>' +
-    '<p>' + (p.refundable ? 'Free cancellation until ' + esc(fmtDate(p.lastFreeDay, { month: 'long', day: 'numeric', year: 'numeric' })) + ' for a full refund.' : 'This booking is non-refundable.') + '</p>' +
-    '<p>A confirmation email is on its way to <strong>' + esc($('g-email').value) + '</strong>. Check-in is 3–8 pm.</p>' +
+    '<p>A confirmation email is on its way to <strong>' + esc($('g-email').value) + '</strong>. Check-in is 3–8 pm; arriving later is no problem, just let us know.</p>' +
     '<p>Want us to plan surf lessons, transfers or dinner reservations? Reply to the confirmation email or write to <a href="mailto:' + CFG.email + '">' + CFG.email + '</a>.</p>';
   $('bk-done').hidden = false;
   $('bk-done').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  track('purchase', { transaction_id: res.confirmationId, currency: 'USD', value: Number(res.total), tax: Number(res.taxes),
-    items: [{ item_id: g.key, item_name: g.name, item_variant: o.rateName, price: Number(res.total), quantity: 1 }] });
+  track('purchase', { transaction_id: res.confirmationId, currency: 'USD', value: Number(res.total), tax: Number(res.taxes), items: st.cart.map(itemFor) });
 }
 
 // ---------- Wiring ----------
