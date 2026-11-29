@@ -159,7 +159,9 @@ function renderResults() {
       '<button class="btn btn-dark" type="button" data-g="' + gi + '" data-o="' + oi + '">Book this room</button></div>').join('');
     return '<article class="bk-room">' + (g.img ? '<img src="' + esc(g.img) + '" alt="' + esc(g.name) + '" loading="lazy">' : '<div></div>') +
       '<div class="bk-room-body"><h2>' + esc(g.name) + '</h2>' +
-      '<p class="bk-room-meta">Sleeps 2' + (g.count <= 3 ? ' · <span class="bk-left">' + (g.count === 1 ? 'Last one left' : g.count + ' left') + '</span>' : '') + '</p>' +
+      // No "X left" label: Think sells Nido by room type, so the search returns one entry per type, not a room count.
+      // (A real count would need GET /inventory → roomsToSell.) Never show scarcity we can't back up.
+      '<p class="bk-room-meta">Sleeps 2</p>' +
       '<p>' + esc(g.blurb) + '</p>' + rates + '</div></article>';
   }).join('');
   el.hidden = false;
