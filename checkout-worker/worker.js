@@ -134,7 +134,8 @@ export default {
           lineItems: [],
           creditCardData: { type: 'NONCE', nonceId: String(b.nonceId) },
           arrivalTime: str(b.arrivalTime, 40) || undefined,
-          specialAccommodations: str(b.specialRequests, 1000) || undefined,
+          // Guest's own request first, then the terms-acceptance record (evidence for cancellation disputes).
+          specialAccommodations: [str(b.specialRequests, 1000), termsRecord(items, req, env)].filter(Boolean).join('\n\n'),
         };
         const cr = await think(`/v1/hotels/${hotel}/reservations`, { method: 'POST', body: JSON.stringify(body) });
         const text = await cr.text();
@@ -166,6 +167,18 @@ function hasCardNumber(t) {
     if (sum % 10 === 0) return true;
   }
   return false;
+}
+// Written onto every reservation so staff (and a chargeback response) can show what the guest agreed to and when.
+// FREE_CANCEL_DAYS must match the Cancellation Policy in Think and POLICY in book.js.
+function termsRecord(items, req, env) {
+  const days = Number(env.FREE_CANCEL_DAYS || 14);
+  const lastFree = (s) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - days); return d.toISOString().slice(0, 10); };
+  const stays = items.map((it) => it.s + ' to ' + it.e + ': free cancellation until ' + lastFree(it.s) + ', non-refundable after').join('; ');
+  return '--- Booking record (website) ---\n' +
+    'Booked at nidonosara.com/book. Terms and cancellation policy accepted (checkbox) on ' + new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC' +
+    ' from IP ' + (req.headers.get('CF-Connecting-IP') || 'unknown') + (req.cf && req.cf.country ? ' (' + req.cf.country + ')' : '') + '.\n' +
+    'Policy shown before payment: full stay incl. 13% VAT charged at booking; cancel at least ' + days + ' days before arrival for a full refund; ' +
+    'within ' + days + ' days, no-shows and early departures non-refundable.\nStays: ' + stays + '.';
 }
 function safeParse(t) { try { return JSON.parse(t); } catch { return t; } }
 function clampInt(v, d, lo, hi) { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; }
