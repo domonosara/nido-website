@@ -316,7 +316,13 @@ const syncLinks = () => bookLinks.forEach((a) => { a.href = bookingUrl(a.dataset
 
 startEl.min = today;
 endEl.min = addDays(today, 1);
-const openCal = Cal.attach(form, startEl, endEl, () => syncLinks(), () => form.querySelector('[type=submit]')?.focus({ preventScroll: true }));
+// Picking the check-out date is the guest's "search": go straight to /book with the dates (guests default to the
+// header's value and can be changed on /book). Saves scrolling back up to press Check Availability.
+const openCal = Cal.attach(form, startEl, endEl, () => syncLinks(), () => {
+  track('search', { check_in: startEl.value, check_out: endEl.value, guests: Number(adultsEl.value), source: 'calendar' });
+  track('booking_handoff', { source: 'calendar' });
+  goToBooking(bookingUrl());
+});
 form.openCal = openCal;
 adultsEl.addEventListener('change', syncLinks);
 

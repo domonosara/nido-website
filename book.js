@@ -77,6 +77,9 @@ function initDates() {
     endEl.min = addDays(startEl.value, 1);
     if (!endEl.value || endEl.value <= startEl.value) endEl.value = addDays(startEl.value, 1);
   });
+  // Search as soon as the stay is complete (no extra "See rooms" press); the button still works.
+  endEl.addEventListener('change', () => { if (startEl.value && endEl.value > startEl.value) search(); });
+  adultsEl.addEventListener('change', () => { if (st.start && startEl.value && endEl.value > startEl.value) search(); });
   if (startEl.value && endEl.value) search();
 }
 
