@@ -302,7 +302,10 @@ async function tokenizeCard() {
   const r = await fetch('https://nonce.thinkreservations.com/businesses/' + CFG.hotelId + '/nonces', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ businessId: CFG.hotelId, data: { type: 'MANUAL_ENTRY', cardholderName: $('c-name').value.trim(),
-      number: cNum.value.replace(/\D/g, ''), cvv: cCvv.value, expirationDate: ex.slice(0, 2) + '/20' + ex.slice(2) } }),
+      number: cNum.value.replace(/\D/g, ''), cvv: cCvv.value, expirationDate: ex.slice(0, 2) + '/20' + ex.slice(2),
+      // Billing address with the card (fields of Think's ManualEntry card data) so the processor can run address checks (AVS).
+      streetAddress: $('g-street').value.trim(), locality: $('g-city').value.trim(), region: $('g-region').value.trim(),
+      postalCode: $('g-postal').value.trim(), country: $('g-country').value.trim() } }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.id) throw new Error('nonce ' + r.status);

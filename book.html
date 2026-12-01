@@ -11,10 +11,10 @@
   <link rel="preload" href="/fonts/bricolage-grotesque-700-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261129">
-  <link rel="stylesheet" href="book.css?v=20261129c">
+  <link rel="stylesheet" href="book.css?v=20261201">
   <!-- Analytics: GA4 via gtag only (started in book.js). No GTM on this page: it can inject any script,
        and this page handles card numbers. Keep third-party scripts here to the minimum. -->
-  <script src="book.js?v=20261129c" defer></script>
+  <script src="book.js?v=20261201" defer></script>
 </head>
 <body class="bk">
   <header class="site-header">
@@ -59,18 +59,6 @@
             <label class="bk-in"><span>Email</span><input id="g-email" type="email" autocomplete="email" inputmode="email" required></label>
             <label class="bk-in"><span>Phone (WhatsApp is best)</span><input id="g-phone" type="tel" autocomplete="tel" required></label>
           </div>
-          <label class="bk-in"><span>Street address</span><input id="g-street" autocomplete="street-address" required></label>
-          <div class="bk-row bk-row3">
-            <label class="bk-in"><span>City</span><input id="g-city" autocomplete="address-level2" required></label>
-            <label class="bk-in"><span>State / province</span><input id="g-region" autocomplete="address-level1" required></label>
-            <label class="bk-in"><span>Postal code</span><input id="g-postal" autocomplete="postal-code" required></label>
-          </div>
-          <label class="bk-in"><span>Country</span><input id="g-country" list="countries" autocomplete="country-name" value="United States of America" required></label>
-          <datalist id="countries">
-            <option value="United States of America"><option value="Canada"><option value="Costa Rica"><option value="United Kingdom">
-            <option value="Germany"><option value="France"><option value="Netherlands"><option value="Switzerland"><option value="Spain">
-            <option value="Italy"><option value="Israel"><option value="Australia"><option value="Mexico"><option value="Brazil"><option value="Argentina">
-          </datalist>
           <details class="bk-more">
             <summary>Add a request <em>(optional)</em></summary>
             <label class="bk-in"><span class="visually-hidden">Your request</span><textarea id="g-notes" rows="3" maxlength="1000" placeholder="Arriving late, airport transfer, surf lessons, a celebration…"></textarea></label>
@@ -84,6 +72,18 @@
             <label class="bk-in"><span>Expiry</span><input id="c-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7" required></label>
             <label class="bk-in"><span>Security code</span><input id="c-cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="CVV" maxlength="4" required></label>
           </div>
+          <label class="bk-in"><span>Card billing address</span><input id="g-street" autocomplete="billing street-address" required></label>
+          <div class="bk-row bk-row3">
+            <label class="bk-in"><span>City</span><input id="g-city" autocomplete="billing address-level2" required></label>
+            <label class="bk-in"><span>State / province</span><input id="g-region" autocomplete="billing address-level1" required></label>
+            <label class="bk-in"><span>Postal code</span><input id="g-postal" autocomplete="billing postal-code" required></label>
+          </div>
+          <label class="bk-in"><span>Country</span><input id="g-country" list="countries" autocomplete="billing country-name" value="United States of America" required></label>
+          <datalist id="countries">
+            <option value="United States of America"><option value="Canada"><option value="Costa Rica"><option value="United Kingdom">
+            <option value="Germany"><option value="France"><option value="Netherlands"><option value="Switzerland"><option value="Spain">
+            <option value="Italy"><option value="Israel"><option value="Australia"><option value="Mexico"><option value="Brazil"><option value="Argentina">
+          </datalist>
 
           <label class="bk-check"><input type="checkbox" id="g-terms" required> <span>I agree to the <button type="button" class="bk-link" id="bk-policy-open">booking terms and cancellation policy</button>.</span></label>
           <label class="bk-check"><input type="checkbox" id="g-mkt"> <span>Send me occasional news and offers from Nido.</span></label>
