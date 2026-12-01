@@ -7,6 +7,7 @@
 //   THINK_API_KEY (secret)  Restricted API key for Nido (rk_live_…)
 //   HOTEL_ID      (text)    774890727698
 //   TURNSTILE_SECRET (secret, required) Cloudflare Turnstile secret for /api/book
+// Bindings: RECORDS (KV namespace nido-booking-records), optional: terms-acceptance records by confirmation number
 //
 // Public route: POST /api/book  (the real checkout; channel "Online - Direct").
 
@@ -134,13 +135,20 @@ export default {
           lineItems: [],
           creditCardData: { type: 'NONCE', nonceId: String(b.nonceId) },
           arrivalTime: str(b.arrivalTime, 40) || undefined,
-          // Guest's own request first, then the terms-acceptance record (evidence for cancellation disputes).
-          specialAccommodations: [str(b.specialRequests, 1000), termsRecord(items, req, env)].filter(Boolean).join('\n\n'),
+          specialAccommodations: str(b.specialRequests, 1000) || undefined,   // guest's own words only
         };
         const cr = await think(`/v1/hotels/${hotel}/reservations`, { method: 'POST', body: JSON.stringify(body) });
         const text = await cr.text();
         const res = safeParse(text);
         if (cr.status === 201 || cr.status === 200) {
+          // Evidence for cancellation disputes, kept in Cloudflare (KV binding RECORDS), not in Think's guest-facing fields.
+          // Look up by confirmation number: Cloudflare → Storage & Databases → KV → nido-booking-records.
+          if (env.RECORDS && res && res.confirmationId) {
+            const record = { confirmationId: res.confirmationId, record: termsRecord(items, req, env),
+              guest: { name: customer.firstName + ' ' + customer.lastName, email: customer.email },
+              total: res.total, paid: res.paid, userAgent: (req.headers.get('User-Agent') || '').slice(0, 300) };
+            try { await env.RECORDS.put(res.confirmationId, JSON.stringify(record, null, 2)); } catch (e) { /* never fail a booking over this */ }
+          }
           return json({ ok: true, confirmationId: res.confirmationId, total: res.total, taxes: res.taxes, subTotal: res.subTotal,
             deposit: res.deposit, paid: res.paid, remainingBalance: res.remainingBalance, rooms: bookings.length });
         }
