@@ -7,7 +7,7 @@
 //   THINK_API_KEY (secret)  Restricted API key for Nido (rk_live_…)
 //   HOTEL_ID      (text)    774890727698
 //   TURNSTILE_SECRET (secret, required) Cloudflare Turnstile secret for /api/book
-// Bindings: RECORDS (KV namespace nido-booking-records), optional: terms-acceptance records by confirmation number
+// Optional binding: RECORDS (KV namespace) for a backup copy of the terms record. Primary copy: Think's Dietary Restrictions field.
 //
 // Public route: POST /api/book  (the real checkout; channel "Online - Direct").
 
@@ -136,13 +136,15 @@ export default {
           creditCardData: { type: 'NONCE', nonceId: String(b.nonceId) },
           arrivalTime: str(b.arrivalTime, 40) || undefined,
           specialAccommodations: str(b.specialRequests, 1000) || undefined,   // guest's own words only
+          // Terms-acceptance record (evidence for cancellation disputes). Nido has no restaurant, so this
+          // otherwise-unused field holds it: staff can see it in Think. Change for a hotel that uses dietary notes.
+          dietaryRestrictions: termsRecord(items, req, env),
         };
         const cr = await think(`/v1/hotels/${hotel}/reservations`, { method: 'POST', body: JSON.stringify(body) });
         const text = await cr.text();
         const res = safeParse(text);
         if (cr.status === 201 || cr.status === 200) {
-          // Evidence for cancellation disputes, kept in Cloudflare (KV binding RECORDS), not in Think's guest-facing fields.
-          // Look up by confirmation number: Cloudflare → Storage & Databases → KV → nido-booking-records.
+          // Optional backup copy in Cloudflare KV (binding RECORDS); skipped when no binding is set.
           if (env.RECORDS && res && res.confirmationId) {
             const record = { confirmationId: res.confirmationId, record: termsRecord(items, req, env),
               guest: { name: customer.firstName + ' ' + customer.lastName, email: customer.email },
