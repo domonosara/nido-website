@@ -395,6 +395,20 @@ function done(res) {
   track('purchase', { transaction_id: res.confirmationId, currency: 'USD', value: Number(res.total), tax: Number(res.taxes), items: st.cart.map(itemFor) });
 }
 
+// Marketing opt-in: pre-checked only for US billing addresses (opt-out is allowed under US CAN-SPAM).
+// EU/UK (GDPR), Canada (CASL) and most other countries require an unticked box the guest ticks themselves.
+// Once the guest touches the box, we never change it again.
+const mkt = $('g-mkt');
+let mktTouched = false;
+mkt.addEventListener('change', () => { mktTouched = true; });
+function mktDefault() {
+  if (mktTouched) return;
+  mkt.checked = /^(united states( of america)?|usa|us|u\.s\.a?\.?)$/i.test($('g-country').value.trim());
+}
+$('g-country').addEventListener('input', mktDefault);
+$('g-country').addEventListener('change', mktDefault);
+mktDefault();
+
 // ---------- Wiring ----------
 $('bk-form').addEventListener('submit', (e) => { e.preventDefault(); search(); });
 const dlg = $('bk-policy');
