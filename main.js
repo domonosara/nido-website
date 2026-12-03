@@ -201,7 +201,10 @@ const Cal = (() => {
     if (ev.target.closest('.cal-done')) return close(true);
     if (ev.target.closest('.cal-x')) return close(false);
   });
-  el.addEventListener('mouseover', (ev) => {
+  // Hover preview for a real mouse only. On iPhone a tap fires mouseover first; redrawing the
+  // calendar under the finger makes Safari drop the tap, so check-out never got set.
+  el.addEventListener('pointerover', (ev) => {
+    if (ev.pointerType !== 'mouse') return;
     const day = ev.target.closest('.cal-day');
     if (phase !== 'end' || !day || day.disabled || ctx.e.value) return;
     if (day.dataset.d !== hover) { hover = day.dataset.d; render(); }
