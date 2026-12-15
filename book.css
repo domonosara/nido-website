@@ -102,3 +102,8 @@
 .bk-more summary { cursor: pointer; font-weight: 600; color: var(--teak-text); padding: 4px 0; }
 .bk-more summary em { font-style: normal; font-weight: 500; color: var(--muted); }
 .bk-more[open] summary { margin-bottom: 6px; }
+
+/* Hand-off to ThinkReservations (staging: think-payment-handoff) */
+.bk-handoff p { margin: 0; }
+.bk-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
+a.bk-paybtn { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }

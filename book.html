@@ -11,10 +11,10 @@
   <link rel="preload" href="/fonts/bricolage-grotesque-700-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261129">
-  <link rel="stylesheet" href="book.css?v=20261201">
-  <!-- Analytics: GA4 via gtag only (started in book.js). No GTM on this page: it can inject any script,
-       and this page handles card numbers. Keep third-party scripts here to the minimum. -->
-  <script src="book.js?v=20261201d" defer></script>
+  <link rel="stylesheet" href="book.css?v=20261204u">
+  <!-- Analytics: GA4 via gtag only (started in book.js). No GTM on this page.
+       STAGING (think-payment-handoff): no card entry here; payment hands off to ThinkReservations. -->
+  <script src="book.js?v=20261204u" defer></script>
 </head>
 <body class="bk">
   <header class="site-header">
@@ -41,65 +41,31 @@
     </section>
 
     <div id="bk-status" class="bk-status" role="status" aria-live="polite"></div>
-    <div id="bk-cartbar" class="bk-cartbar" hidden></div>
 
     <!-- 2. Results -->
     <section id="bk-results" class="bk-results" hidden aria-label="Available rooms"></section>
 
-    <!-- 3. Checkout -->
+    <!-- 3. Hand-off (STAGING: payment happens on ThinkReservations' own engine, no card entry on this page) -->
     <section id="bk-checkout" class="bk-checkout" hidden aria-labelledby="bk-co-h">
       <div class="bk-co-grid">
-        <form id="bk-pay" class="bk-pay" novalidate autocomplete="on">
-          <h2 id="bk-co-h">Your details</h2>
-          <div class="bk-row">
-            <label class="bk-in"><span>First name</span><input id="g-first" autocomplete="given-name" required></label>
-            <label class="bk-in"><span>Last name</span><input id="g-last" autocomplete="family-name" required></label>
-          </div>
-          <div class="bk-row">
-            <label class="bk-in"><span>Email</span><input id="g-email" type="email" autocomplete="email" inputmode="email" required></label>
-            <label class="bk-in"><span>Phone (WhatsApp is best)</span><input id="g-phone" type="tel" autocomplete="tel" required></label>
-          </div>
-          <details class="bk-more">
-            <summary>Add a request <em>(optional)</em></summary>
-            <label class="bk-in"><span class="visually-hidden">Your request</span><textarea id="g-notes" rows="3" maxlength="1000" placeholder="Arriving late, airport transfer, surf lessons, a celebration…"></textarea></label>
-          </details>
-
-          <h2 class="bk-h2">Payment</h2>
-          <p class="bk-small">Your card is sent encrypted straight to our reservation system and never stored on this website.</p>
-          <label class="bk-in"><span>Name on card</span><input id="c-name" autocomplete="cc-name" required></label>
-          <label class="bk-in"><span>Card number</span><input id="c-num" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" required></label>
-          <div class="bk-row">
-            <label class="bk-in"><span>Expiry</span><input id="c-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7" required></label>
-            <label class="bk-in"><span>Security code</span><input id="c-cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="CVV" maxlength="4" required></label>
-          </div>
-          <label class="bk-in"><span>Card billing address</span><input id="g-street" autocomplete="billing street-address" required></label>
-          <div class="bk-row bk-row3">
-            <label class="bk-in"><span>City</span><input id="g-city" autocomplete="billing address-level2" required></label>
-            <label class="bk-in"><span>State / province</span><input id="g-region" autocomplete="billing address-level1" required></label>
-            <label class="bk-in"><span>Postal code</span><input id="g-postal" autocomplete="billing postal-code" required></label>
-          </div>
-          <label class="bk-in"><span>Country</span><input id="g-country" list="countries" autocomplete="billing country-name" value="United States of America" required></label>
-          <datalist id="countries">
-            <option value="United States of America"><option value="Canada"><option value="Costa Rica"><option value="United Kingdom">
-            <option value="Germany"><option value="France"><option value="Netherlands"><option value="Switzerland"><option value="Spain">
-            <option value="Italy"><option value="Israel"><option value="Australia"><option value="Mexico"><option value="Brazil"><option value="Argentina">
-          </datalist>
-
-          <label class="bk-check"><input type="checkbox" id="g-terms" required> <span>I agree to the <button type="button" class="bk-link" id="bk-policy-open">booking terms and cancellation policy</button>.</span></label>
-          <label class="bk-check"><input type="checkbox" id="g-mkt"> <span>Send me occasional news and offers from Nido.</span></label>
-
-          <div id="bk-turnstile" class="bk-turnstile"></div>
-          <div id="bk-error" class="bk-error" role="alert" hidden></div>
-          <button class="btn btn-teak bk-paybtn" id="bk-paybtn" type="submit">Book now</button>
-          <p class="bk-small bk-center">You'll get a confirmation email right away.</p>
-        </form>
+        <div class="bk-pay bk-handoff">
+          <h2 id="bk-co-h">Almost there</h2>
+          <p>You'll pay on our secure reservation page, run by our booking system ThinkReservations. Your dates and guests are already filled in.</p>
+          <ol class="bk-steps">
+            <li id="bk-step-room">Your room is at the top of the list: press <strong>Reserve</strong>.</li>
+            <li>Add your details and card, and confirm.</li>
+            <li>Your confirmation email arrives right away.</li>
+          </ol>
+          <p class="bk-small">The room list there shows the nightly rate before tax. Your cart adds the 13% VAT, and the total matches the one here.</p>
+          <p class="bk-small">Before you go: <button type="button" class="bk-link" id="bk-policy-open">booking terms and cancellation policy</button>.</p>
+          <a class="btn btn-teak bk-paybtn" id="bk-paybtn" href="#">Continue to secure payment</a>
+          <p class="bk-small bk-center">Opens secure.thinkreservations.com</p>
+        </div>
 
         <aside class="bk-summary" id="bk-summary" aria-label="Booking summary"></aside>
       </div>
     </section>
 
-    <!-- 4. Confirmation -->
-    <section id="bk-done" class="bk-done" hidden aria-live="polite"></section>
   </main>
 
   <dialog id="bk-policy" class="bk-policy" aria-labelledby="bk-policy-h">

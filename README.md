@@ -1,3 +1,5 @@
+> **STAGING COPY — think-payment-handoff (Dec 4 2026).** /book hands payment off to ThinkReservations; no card entry. Deploy ONLY as a Cloudflare Pages *Preview* (branch `think-payment-handoff`), never Production. Made as a folder copy because git is not usable on this Mac yet (Command Line Tools missing).
+
 # nidonosara.com — Nido Hotel Nosara
 
 **This folder is the single source of truth for nidonosara.com.** Edit here, commit, then deploy.
