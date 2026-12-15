@@ -22,6 +22,8 @@ const today = iso(new Date());
 // One helper for every site event (same as Domo). Pushes to the dataLayer for GTM
 // and sends to GA4 via gtag (Nido loads gtag directly; its GTM container has no GA4 tags,
 // so nothing is counted twice). GTM must NOT get a tag that forwards these to GA4.
+// Never name an event parameter source, medium or campaign: GA4 reads them as the session's traffic source
+// (that is how bookings ended up credited to "header / (none)"). Use placement for where on the page a click came from.
 const track = (event, data = {}) => {
   (window.dataLayer = window.dataLayer || []).push({ event, ...data });
   if (typeof window.gtag === 'function') window.gtag('event', event, data);
@@ -322,8 +324,8 @@ endEl.min = addDays(today, 1);
 // Picking the check-out date is the guest's "search": go straight to /book with the dates (guests default to the
 // header's value and can be changed on /book). Saves scrolling back up to press Check Availability.
 const openCal = Cal.attach(form, startEl, endEl, () => syncLinks(), () => {
-  track('search', { check_in: startEl.value, check_out: endEl.value, guests: Number(adultsEl.value), source: 'calendar' });
-  track('booking_handoff', { source: 'calendar' });
+  track('search', { check_in: startEl.value, check_out: endEl.value, guests: Number(adultsEl.value), placement: 'calendar' });
+  track('booking_handoff', { placement: 'calendar' });
   goToBooking(bookingUrl());
 });
 form.openCal = openCal;
@@ -336,8 +338,8 @@ form.addEventListener('submit', (e) => {
     openCal(startEl.value ? 'end' : 'start');
     return;
   }
-  track('search', { check_in: startEl.value, check_out: endEl.value, guests: Number(adultsEl.value), source: 'header' });
-  track('booking_handoff', { source: 'search' });
+  track('search', { check_in: startEl.value, check_out: endEl.value, guests: Number(adultsEl.value), placement: 'header' });
+  track('booking_handoff', { placement: 'search' });
   goToBooking(bookingUrl());
 });
 
@@ -349,7 +351,7 @@ bookLinks.forEach((a) => {
       openCal('start');
       return;
     }
-    const data = { source: a.dataset.source || 'link' };
+    const data = { placement: a.dataset.source || 'link' };
     if (a.dataset.item) data.item = a.dataset.item;
     track('booking_handoff', data);
     goToBooking(bookingUrl(a.dataset.adults));

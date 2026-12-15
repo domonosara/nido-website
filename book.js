@@ -102,7 +102,7 @@ async function search() {
   if (st.locked) return;
   $('bk-checkout').hidden = true; $('bk-cartbar').hidden = true;
   status('Checking live availability…');
-  track('search', { check_in: s, check_out: e, guests: st.adults, source: 'book_page' });
+  track('search', { check_in: s, check_out: e, guests: st.adults, placement: 'book_page' });
   let data;
   try {
     const r = await fetch(CFG.worker + '/api/availabilities?' + new URLSearchParams({ start_date: s, end_date: e, adults: String(st.adults) }));
