@@ -18,7 +18,7 @@
   <!-- TRACKING:END -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nido Hotel Nosara | Rooms with Kitchens, Walk to the Beach</title>
-  <meta name="description" content="Nido Hotel Nosara: 13 rooms around a courtyard pool, each with a kitchen, A/C and high-speed Wi-Fi. A five-minute walk to the beach. Book direct for the best rate.">
+  <meta name="description" content="Nido Hotel Nosara, formerly Pelada Studios: 13 rooms around a courtyard pool, each with a kitchen, A/C and fast Wi-Fi. A five-minute walk to the beach.">
   <link rel="canonical" href="https://nidonosara.com/">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -27,7 +27,7 @@
   <meta property="og:site_name" content="Nido Hotel Nosara">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Nido Hotel Nosara | Rooms with Kitchens, Walk to the Beach">
-  <meta property="og:description" content="Nido Hotel Nosara: 13 rooms around a courtyard pool, each with a kitchen, A/C and high-speed Wi-Fi. A five-minute walk to the beach. Book direct for the best rate.">
+  <meta property="og:description" content="Nido Hotel Nosara, formerly Pelada Studios: 13 rooms around a courtyard pool, each with a kitchen, A/C and fast Wi-Fi. A five-minute walk to the beach.">
   <meta property="og:image" content="https://nidonosara.com/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -37,7 +37,8 @@
   <meta name="theme-color" content="#F5F1E8">
   <link rel="preload" href="/fonts/bricolage-grotesque-700-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261129">
+  <link rel="stylesheet" href="styles.css?v=20261205">
+  <!-- TODO schema: add "telephone" (WhatsApp/phone) and "sameAs" (Instagram, Google Business Profile) to the Hotel once confirmed. Not added: unknown. -->
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -53,7 +54,7 @@
       "@type": "Hotel",
       "@id": "https://nidonosara.com/#hotel",
       "name": "Nido Hotel Nosara",
-      "alternateName": "Nido",
+      "alternateName": ["Nido", "Pelada Studios"],
       "url": "https://nidonosara.com/",
       "description": "Nido is a small hotel in Nosara, Costa Rica, with 13 rooms around a courtyard pool. Every room has its own kitchen, air-conditioning, high-speed Wi-Fi and daily housekeeping, and the beach is a five-minute walk away.",
       "image": [
@@ -78,6 +79,10 @@
       },
       "hasMap": "https://www.google.com/maps?cid=14408669821657382329",
       "numberOfRooms": 13,
+      "checkinTime": "15:00",
+      "checkoutTime": "11:00",
+      "currenciesAccepted": "USD",
+      "priceRange": "$$",
       "amenityFeature": [
         {
           "@type": "LocationFeatureSpecification",
@@ -263,6 +268,14 @@
         },
         {
           "@type": "Question",
+          "name": "Is Nido the former Pelada Studios?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Nido Hotel Nosara is in the same building that was Pelada Studios, now reimagined and reopened. It’s a five-minute walk from Playa Pelada in Nosara."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "What’s included in every room?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -355,13 +368,14 @@
   </header>
 
   <main id="main">
-    <section class="hero">
+    <section class="hero" id="pelada-studios">
       <picture><source type="image/avif" srcset="img/hero-1000.avif 1000w, img/hero-1600.avif 1600w, img/hero-2400.avif 2400w" sizes="100vw"><img src="img/hero-1600.jpg" srcset="img/hero-1000.jpg 1000w, img/hero-1600.jpg 1600w, img/hero-2400.jpg 2400w" width="2400" height="1600" sizes="100vw" alt="Nido Hotel Nosara courtyard pool under a giant rain tree" fetchpriority="high"></picture>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="wrap hero-copy">
         <p class="eyebrow">Nosara · Costa Rica</p>
         <h1>Your little nest near the beach.</h1>
         <p class="lede">Thirteen rooms nested around a courtyard pool, each with its own kitchen, A/C and high-speed Wi-Fi. Breakfast next door at Sunrise Café, or a five-minute walk to the beach.</p>
+        <p class="formerly">Formerly Pelada Studios — reimagined and reopened as Nido Hotel Nosara</p>
         <div class="hero-actions">
           <a class="btn btn-light" href="/book" data-book data-source="hero">Check Availability</a>
           <!-- <span class="from">From $XX / night</span> -->
@@ -486,7 +500,7 @@
             <div><dt>Free parking</dt><dd>On site</dd></div>
           </dl>
         </div>
-        <picture><source type="image/avif" srcset="img/courtyard-1000.avif 1000w, img/courtyard-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/courtyard-1600.jpg" srcset="img/courtyard-1000.jpg 1000w, img/courtyard-1600.jpg 1600w" width="1600" height="1067" sizes="(max-width: 860px) 100vw, 50vw" alt="Courtyard with bean bags and potted plants beside the pool" loading="lazy"></picture>
+        <picture><source type="image/avif" srcset="img/courtyard-1000.avif 1000w, img/courtyard-1600.avif 1600w" sizes="(max-width: 860px) 100vw, 50vw"><img src="img/courtyard-1600.jpg" srcset="img/courtyard-1000.jpg 1000w, img/courtyard-1600.jpg 1600w" width="1600" height="1067" sizes="(max-width: 860px) 100vw, 50vw" alt="Courtyard with bean bags and potted plants beside the pool at Nido Hotel Nosara, formerly Pelada Studios" loading="lazy"></picture>
       </div>
     </section>
 
@@ -496,6 +510,10 @@
         <details>
           <summary>Where is Nido Hotel Nosara?</summary>
           <p>Nido is in Nosara, Guanacaste, on Costa Rica’s Pacific coast. Playa Pelada is a five-minute walk away, Playa Guiones is about 15 minutes on foot, and Sunrise Café is right next door.</p>
+        </details>
+        <details>
+          <summary>Is Nido the former Pelada Studios?</summary>
+          <p>Yes. Nido Hotel Nosara is in the same building that was Pelada Studios, now reimagined and reopened. It’s a five-minute walk from Playa Pelada in Nosara.</p>
         </details>
         <details>
           <summary>What’s included in every room?</summary>

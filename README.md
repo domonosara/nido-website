@@ -1,3 +1,5 @@
+> **STAGING COPY — seo-pelada (Dec 5 2026).** SEO pass + "Formerly Pelada Studios". Deploy ONLY as a Cloudflare Pages *Preview* (branch `seo-pelada`). Folder copy because git is not usable on this Mac yet.
+
 # nidonosara.com — Nido Hotel Nosara
 
 **This folder is the single source of truth for nidonosara.com.** Edit here, commit, then deploy.

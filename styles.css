@@ -239,3 +239,6 @@ p { margin: 0; }
   html.cal-open { overflow: hidden; }
 }
 
+
+/* Former name (Pelada Studios): hero line, ad landing anchor #pelada-studios */
+.formerly { font-size: 15px; font-weight: 600; opacity: .92; max-width: 44ch; }
