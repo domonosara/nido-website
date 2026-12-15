@@ -1,19 +1,15 @@
-> **STAGING COPY — seo-pelada (Dec 5 2026).** SEO pass + "Formerly Pelada Studios". Deploy ONLY as a Cloudflare Pages *Preview* (branch `seo-pelada`). Folder copy because git is not usable on this Mac yet.
-
 # nidonosara.com — Nido Hotel Nosara
 
-**This folder is the single source of truth for nidonosara.com.** Edit here, commit, then deploy.
-Retired copies — do not deploy from them: `~/Downloads/nido-cal`, `~/Downloads/nido-calendar-upload.zip`,
-`~/Downloads/nidonosara-*.zip`, and any Claude session copy.
+**This GitHub repo (domonosara/nido-website) is the single source of truth for nidonosara.com** (since Dec 15, 2026).
+The old folders in ~/Desktop/NIDO are retired; don't deploy from them.
 
-## Deploy (Cloudflare Pages, project `nidonosara`, Direct Upload)
-1. Bump `?v=YYYYMMDD` on `styles.css` and `main.js` in `index.html` (and `styles.css` in `404.html`)
-   whenever either file changes — Cloudflare tells browsers to cache them for 4 hours.
-2. Zip the *contents* of this folder (not the folder itself), excluding `.git`, `README.md`, `checkout-worker/`:
-   `cd ~/Desktop/NIDO/nido-website && zip -r ../nidonosara-deploy.zip . -x '.git/*' 'README.md' '.DS_Store' 'checkout-worker/*'`
-3. Cloudflare → Workers & Pages → nidonosara → Create deployment → **Production** → upload the zip.
-4. Commit: `git add -A && git commit -m "…"`.
-Rollback: Deployments → previous deployment → ⋯ → Rollback.
+## Deploy (Cloudflare Worker `nido-site`, Workers Builds connected to this repo)
+- Work on a branch. Every push builds a private preview at `https://<branch>-nido-site.bricoh.workers.dev`
+  (noindex, GA4/GTM IDs swapped out). The booking API refuses requests from preview hosts, so /book can't book there.
+- Merge to `main` only after Brian OKs the preview: main deploys the real site.
+- `cf-build.sh` copies the site into `dist/` (leaves out README, checkout-worker/, build files).
+- Bump `?v=YYYYMMDD` on `styles.css` and `main.js` in `index.html` (and `styles.css` in `404.html`) whenever they change.
+- The checkout Worker (`checkout-worker/worker.js`) is still deployed by hand to Worker `nido-checkout`.
 
 ## What's where
 - `main.js` — booking search: date-range calendar (ported from Domo's `src/main.js`, `Cal` module),

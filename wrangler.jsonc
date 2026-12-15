@@ -1,0 +1,10 @@
+// Cloudflare Worker "nido-site": serves the static site that cf-build.sh copies to dist/.
+// The booking API is a separate Worker (nido-checkout, code in checkout-worker/).
+{
+  "name": "nido-site",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" },
+  "workers_dev": true,
+  "preview_urls": true,
+  "previews": {}
+}
