@@ -10,6 +10,7 @@ const CFG = {
   turnstileSiteKey: '0x4AAAAAAGXruGDK2neASvhd',   // Cloudflare Turnstile widget "Nido checkout" (secret is TURNSTILE_SECRET in the Worker)
   ga4: 'G-1E3CJC6ZQD',
   email: 'reservations@nidonosara.com',
+  whatsapp: 'https://wa.me/50684753931',
   thinkEngine: 'https://secure.thinkreservations.com/nidonosara/reservations/availability',
 };
 
@@ -110,7 +111,7 @@ async function search() {
     if (!r.ok || data.thinkStatus !== 200) throw new Error('availability ' + r.status);
   } catch (err) {
     $('bk-results').hidden = true;
-    return status('We couldn’t load live availability just now. Please try again, or ' + fallbackLink() + '.', true);
+    return status('We couldn’t load live availability just now. Please try again, ' + fallbackLink() + ', or <a href="' + CFG.whatsapp + '" target="_blank" rel="noopener">WhatsApp us</a>.', true);
   }
   st.groups = groupOffers(data.body);
   renderResults();
@@ -150,7 +151,7 @@ function renderResults() {
   const when = fmtDate(st.start, { month: 'short', day: 'numeric' }) + ' – ' + fmtDate(st.end, { month: 'short', day: 'numeric', year: 'numeric' });
   if (!st.groups.length) {
     el.hidden = false;
-    el.innerHTML = '<div class="bk-empty"><strong>No rooms available for ' + esc(when) + '.</strong><br>Try different dates, or <a href="mailto:' + CFG.email + '">email us</a>: we can sometimes make it work.</div>';
+    el.innerHTML = '<div class="bk-empty"><strong>No rooms available for ' + esc(when) + '.</strong><br>Try different dates, or <a href="' + CFG.whatsapp + '" target="_blank" rel="noopener">WhatsApp us</a> or <a href="mailto:' + CFG.email + '">email us</a>: we can sometimes make it work.</div>';
     status('');
     return;
   }
@@ -183,7 +184,7 @@ const cartTotals = () => st.cart.reduce((t, c) => ({ price: t.price + c.offer.pr
   total: t.total + c.offer.total, deposit: t.deposit + c.offer.deposit }), { price: 0, fees: 0, taxes: 0, total: 0, deposit: 0 });
 
 function choose(gi, oi) {
-  if (st.cart.length >= MAX_ROOMS) return status('You can book up to ' + MAX_ROOMS + ' rooms online. For more, <a href="mailto:' + CFG.email + '">email us</a>.', true);
+  if (st.cart.length >= MAX_ROOMS) return status('You can book up to ' + MAX_ROOMS + ' rooms online. For more, <a href="' + CFG.whatsapp + '" target="_blank" rel="noopener">WhatsApp us</a> or <a href="mailto:' + CFG.email + '">email us</a>.', true);
   const g = st.groups[gi], o = g.offers[oi];
   st.cart.push({ stay: { start: st.start, end: st.end, adults: st.adults }, group: { key: g.key, name: g.name, img: g.img }, offer: o });
   track('select_item', { items: [itemFor(st.cart[st.cart.length - 1])] });
@@ -366,7 +367,7 @@ $('bk-pay').addEventListener('submit', async (e) => {
     st.locked = true; btn.textContent = 'Please check your email';
     track('booking_unknown_result', { status: r ? r.status : 0 });
     return showError('<strong>We couldn’t confirm your booking.</strong> It may still have gone through, so please don’t try again yet. ' +
-      'Check your email for a confirmation over the next few minutes. If nothing arrives, email <a href="mailto:' + CFG.email + '">' + CFG.email + '</a> and we’ll sort it out right away.');
+      'Check your email for a confirmation over the next few minutes. If nothing arrives, <a href="' + CFG.whatsapp + '" target="_blank" rel="noopener">WhatsApp us at +506 8475 3931</a> or email <a href="mailto:' + CFG.email + '">' + CFG.email + '</a> and we’ll sort it out right away.');
   }
   st.busy = false; btn.disabled = false; btn.textContent = payLabel();
   resetTurnstile();
@@ -392,7 +393,7 @@ function done(res) {
     '<p>Paid today: <strong>' + usd(res.paid) + '</strong> of ' + usd(res.total) +
       (rem > 0.009 ? '. The remaining ' + usd(rem) + ' is due before arrival.' : '.') + '</p>' +
     '<p>A confirmation email is on its way to <strong>' + esc($('g-email').value) + '</strong>. Check-in is 3–8 pm; arriving later is no problem, just let us know.</p>' +
-    '<p>Want us to plan surf lessons, transfers or dinner reservations? Reply to the confirmation email or write to <a href="mailto:' + CFG.email + '">' + CFG.email + '</a>.</p>';
+    '<p>Want us to plan surf lessons, transfers or dinner reservations? <a href="' + CFG.whatsapp + '" target="_blank" rel="noopener">WhatsApp us</a>, reply to the confirmation email or write to <a href="mailto:' + CFG.email + '">' + CFG.email + '</a>.</p>';
   $('bk-done').hidden = false;
   $('bk-done').scrollIntoView({ behavior: 'smooth', block: 'start' });
   track('purchase', { transaction_id: res.confirmationId, currency: 'USD', value: Number(res.total), tax: Number(res.taxes), items: st.cart.map(itemFor) });
