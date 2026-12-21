@@ -7,6 +7,8 @@
 //   THINK_API_KEY (secret)  Restricted API key for Nido (rk_live_…)
 //   HOTEL_ID      (text)    774890727698
 //   TURNSTILE_SECRET (secret, required) Cloudflare Turnstile secret for /api/book
+//   META_CAPI_TOKEN (secret, optional) Meta Conversions API token for pixel 1185814813951469. Unset = no Meta events.
+//   META_TEST_EVENT_CODE (text, optional) Events Manager test code; remove after testing.
 // Optional binding: RECORDS (KV namespace) for a backup copy of the terms record. Primary copy: Think's Dietary Restrictions field.
 //
 // Public route: POST /api/book  (the real checkout; channel "Online - Direct").
@@ -15,7 +17,7 @@ const API = 'https://api.thinkreservations.com';
 const ALLOWED_ORIGINS = ['https://nidonosara.com', 'https://www.nidonosara.com'];
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const origin = req.headers.get('Origin') || '';
     const okOrigin = ALLOWED_ORIGINS.includes(origin) || /^https:\/\/[a-z0-9-]+\.nidonosara\.pages\.dev$/.test(origin);
@@ -151,6 +153,11 @@ export default {
               total: res.total, paid: res.paid, userAgent: (req.headers.get('User-Agent') || '').slice(0, 300) };
             try { await env.RECORDS.put(res.confirmationId, JSON.stringify(record, null, 2)); } catch (e) { /* never fail a booking over this */ }
           }
+          // Meta Conversions API: report the purchase server-side (no Meta script on the card page).
+          // Runs after the response; a failure here never affects the booking.
+          if (env.META_CAPI_TOKEN && res && res.confirmationId && ctx && ctx.waitUntil) {
+            ctx.waitUntil(sendMetaPurchase(env, req, b, customer, res).catch(() => {}));
+          }
           return json({ ok: true, confirmationId: res.confirmationId, total: res.total, taxes: res.taxes, subTotal: res.subTotal,
             deposit: res.deposit, paid: res.paid, remainingBalance: res.remainingBalance, rooms: bookings.length });
         }
@@ -192,3 +199,42 @@ function termsRecord(items, req, env) {
 }
 function safeParse(t) { try { return JSON.parse(t); } catch { return t; } }
 function clampInt(v, d, lo, hi) { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; }
+
+// ---------- Meta Conversions API (Purchase) ----------
+const META_PIXEL_ID = '1185814813951469';
+const META_API = 'https://graph.facebook.com/v26.0';
+async function sha256(v) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+  return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function sendMetaPurchase(env, req, b, customer, res) {
+  const norm = (v) => String(v || '').trim().toLowerCase();
+  const m = (b && typeof b.meta === 'object' && b.meta) || {};
+  // book.js sends the _fbp/_fbc cookies base64-encoded (their raw digits could trip hasCardNumber).
+  const cookie = (v) => { let d; try { d = typeof v === 'string' && v.length < 400 ? atob(v) : ''; } catch { d = ''; } return /^fb\.\d\.\d+\.[\w.-]{1,200}$/.test(d) ? d : undefined; };
+  const user_data = {
+    em: [await sha256(norm(customer.email))],
+    fn: [await sha256(norm(customer.firstName))],
+    ln: [await sha256(norm(customer.lastName))],
+    client_ip_address: req.headers.get('CF-Connecting-IP') || undefined,
+    client_user_agent: (req.headers.get('User-Agent') || '').slice(0, 500) || undefined,
+    fbp: cookie(m.fbp), fbc: cookie(m.fbc),
+  };
+  const phone = String(customer.phone || '').replace(/\D/g, '');
+  if (phone.length >= 7) user_data.ph = [await sha256(phone)];
+  if (customer.country) user_data.country = [await sha256(norm(customer.country).slice(0, 2))];
+  const event = {
+    event_name: 'Purchase',
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: String(res.confirmationId),          // lets Meta de-duplicate if a browser Purchase is ever added
+    action_source: 'website',
+    event_source_url: 'https://nidonosara.com/book',
+    user_data,
+    custom_data: { currency: 'USD', value: Number(res.total) || 0, order_id: String(res.confirmationId) },
+  };
+  const payload = { data: [event] };
+  if (env.META_TEST_EVENT_CODE) payload.test_event_code = String(env.META_TEST_EVENT_CODE);
+  await fetch(`${META_API}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(env.META_CAPI_TOKEN)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  });
+}
