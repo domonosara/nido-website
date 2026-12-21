@@ -222,7 +222,7 @@ async function sendMetaPurchase(env, req, b, customer, res) {
   };
   const phone = String(customer.phone || '').replace(/\D/g, '');
   if (phone.length >= 7) user_data.ph = [await sha256(phone)];
-  if (customer.country) user_data.country = [await sha256(norm(customer.country).slice(0, 2))];
+  // Country left out: the form holds full names ("United States of America"), Meta wants ISO codes.
   const event = {
     event_name: 'Purchase',
     event_time: Math.floor(Date.now() / 1000),
