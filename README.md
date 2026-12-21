@@ -20,6 +20,8 @@ The old folders in ~/Desktop/NIDO are retired; don't deploy from them.
   New photo? Add both: `python3 -c "from PIL import Image; Image.open('img/x.jpg').save('img/x.avif','AVIF',quality=50)"`.
 - `styles.css` — site styles; calendar rules at the end (`.date-btn`, `.cal…`, phone bottom sheet ≤680px).
 - Tracking: GA4 `G-1E3CJC6ZQD` loaded directly via gtag; GTM `GTM-WWQ6LX2S` must stay empty of GA4 tags.
+  Meta Pixel `1185814813951469` (Dec 21 2026) on the homepage only, not /book; main.js `track()` also sends
+  InitiateCheckout (booking_handoff) and Contact (generate_lead) to it.
   Cross-domain to `secure.thinkreservations.com` is set in GA4's Google tag (GTM-P37KVDSK) settings.
 - ThinkReservations slug: `nidonosara` (used only as the /book fallback now).
 

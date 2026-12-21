@@ -27,6 +27,9 @@ const today = iso(new Date());
 const track = (event, data = {}) => {
   (window.dataLayer = window.dataLayer || []).push({ event, ...data });
   if (typeof window.gtag === 'function') window.gtag('event', event, data);
+  // Meta Pixel (Nido ads): standard events Meta can optimize for.
+  const meta = { booking_handoff: 'InitiateCheckout', generate_lead: 'Contact' }[event];
+  if (meta && typeof window.fbq === 'function') window.fbq('track', meta);
 };
 
 // Minimum stay. Nido has no minimum stay in ThinkReservations, so this is 1 night all year.
