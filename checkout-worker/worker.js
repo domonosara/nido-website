@@ -8,7 +8,8 @@
 //   HOTEL_ID      (text)    774890727698
 //   TURNSTILE_SECRET (secret, required) Cloudflare Turnstile secret for /api/book
 //   META_CAPI_TOKEN (secret, optional) Meta Conversions API token for pixel 1185814813951469. Unset = no Meta events.
-//   META_TEST_EVENT_CODE (text, optional) Events Manager test code; remove after testing.
+//   META_TEST_EVENT_CODE (text, optional) Events Manager test code. While set, real purchases go to Test events
+//     only and GET /api/meta-check sends a test event and shows Meta's reply. Delete it after testing.
 // Optional binding: RECORDS (KV namespace) for a backup copy of the terms record. Primary copy: Think's Dietary Restrictions field.
 //
 // Public route: POST /api/book  (the real checkout; channel "Online - Direct").
@@ -47,6 +48,12 @@ export default {
     };
 
     try {
+      // Meta Conversions API check (see metaCheck); off unless META_TEST_EVENT_CODE is set.
+      if (req.method === 'GET' && url.pathname === '/api/meta-check') {
+        if (!env.META_TEST_EVENT_CODE || !env.META_CAPI_TOKEN) return json({ error: 'not found' }, 404);
+        return json(await metaCheck(env));
+      }
+
       // Live priced availability
       if (req.method === 'GET' && url.pathname === '/api/availabilities') {
         const p = url.searchParams, q = new URLSearchParams();
@@ -232,9 +239,33 @@ async function sendMetaPurchase(env, req, b, customer, res) {
     user_data,
     custom_data: { currency: 'USD', value: Number(res.total) || 0, order_id: String(res.confirmationId) },
   };
-  const payload = { data: [event] };
-  if (env.META_TEST_EVENT_CODE) payload.test_event_code = String(env.META_TEST_EVENT_CODE);
-  await fetch(`${META_API}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(env.META_CAPI_TOKEN)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  });
+  const out = await postMeta(env, [event]);
+  // Shows in Workers Logs (Settings > Observability). Meta's reply only: never the token or guest data.
+  console.log(JSON.stringify({ meta_capi: 'Purchase', order: String(res.confirmationId), status: out.status, reply: out.reply }));
+}
+// Sends events to Meta and returns Meta's reply (status + body, cut short). Token is trimmed: a pasted
+// newline or space would make Meta reject it.
+async function postMeta(env, events) {
+  const payload = { data: events };
+  if (env.META_TEST_EVENT_CODE) payload.test_event_code = String(env.META_TEST_EVENT_CODE).trim();
+  try {
+    const r = await fetch(`${META_API}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(String(env.META_CAPI_TOKEN).trim())}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    return { status: r.status, reply: (await r.text()).slice(0, 600) };
+  } catch (e) {
+    return { status: 0, reply: String(e && e.message || e).slice(0, 300) };
+  }
+}
+// GET /api/meta-check: sends ONE test Purchase to Meta's Test Events tab and shows Meta's reply.
+// Works only while the text variable META_TEST_EVENT_CODE is set (copy it from Events Manager >
+// Test events); without it the route answers 404. Test events never count in ads reporting.
+async function metaCheck(env) {
+  const ev = {
+    event_name: 'Purchase', event_time: Math.floor(Date.now() / 1000), event_id: 'meta-check-' + Date.now(),
+    action_source: 'website', event_source_url: 'https://nidonosara.com/book',
+    user_data: { em: [await sha256('test@nidonosara.com')] },
+    custom_data: { currency: 'USD', value: 1, order_id: 'meta-check' },
+  };
+  return postMeta(env, [ev]);
 }
