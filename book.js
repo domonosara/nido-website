@@ -352,7 +352,7 @@ $('bk-pay').addEventListener('submit', async (e) => {
       method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         items: st.cart.map((c) => ({ startDate: c.stay.start, endDate: c.stay.end, adults: c.stay.adults, unitKey: c.group.key, rateTypeId: c.offer.rateTypeId })),
-        nonceId, acceptedTerms: true, meta: metaCookies(), turnstileToken: turnstileToken(), specialRequests: $('g-notes').value,
+        nonceId, acceptedTerms: true, meta: metaCookies(), source: (window.nidoSource && window.nidoSource()) || null, turnstileToken: turnstileToken(), specialRequests: $('g-notes').value,
         customer: { firstName: $('g-first').value, lastName: $('g-last').value, email: $('g-email').value, phone: $('g-phone').value,
           streetAddress: $('g-street').value, locality: $('g-city').value, region: $('g-region').value, postalCode: $('g-postal').value,
           country: $('g-country').value, agreedToMarketingEmails: $('g-mkt').checked },

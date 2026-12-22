@@ -142,13 +142,24 @@ export default {
           // otherwise-unused field holds it: staff can see it in Think. Change for a hotel that uses dietary notes.
           dietaryRestrictions: termsRecord(items, req, env),
         };
-        const cr = await think(`/v1/hotels/${hotel}/reservations`, { method: 'POST', body: JSON.stringify(body) });
-        const text = await cr.text();
-        const res = safeParse(text);
+        // Where the guest came from (attribution.js on the site): appended to the same staff-only field.
+        const srcText = sourceRecord(b.source);
+        if (srcText) body.dietaryRestrictions += '\n\n' + srcText;
+        let cr = await think(`/v1/hotels/${hotel}/reservations`, { method: 'POST', body: JSON.stringify(body) });
+        let text = await cr.text();
+        let res = safeParse(text);
+        // If Think rejects the request (400) and we added the source lines, try once more without them:
+        // the source is nice to have and must never cost a booking. A 400 means nothing was booked or charged.
+        if (cr.status === 400 && srcText) {
+          body.dietaryRestrictions = termsRecord(items, req, env);
+          cr = await think(`/v1/hotels/${hotel}/reservations`, { method: 'POST', body: JSON.stringify(body) });
+          text = await cr.text();
+          res = safeParse(text);
+        }
         if (cr.status === 201 || cr.status === 200) {
           // Optional backup copy in Cloudflare KV (binding RECORDS); skipped when no binding is set.
           if (env.RECORDS && res && res.confirmationId) {
-            const record = { confirmationId: res.confirmationId, record: termsRecord(items, req, env),
+            const record = { confirmationId: res.confirmationId, record: termsRecord(items, req, env), source: srcText || null,
               guest: { name: customer.firstName + ' ' + customer.lastName, email: customer.email },
               total: res.total, paid: res.paid, userAgent: (req.headers.get('User-Agent') || '').slice(0, 300) };
             try { await env.RECORDS.put(res.confirmationId, JSON.stringify(record, null, 2)); } catch (e) { /* never fail a booking over this */ }
@@ -196,6 +207,30 @@ function termsRecord(items, req, env) {
     ' from IP ' + (req.headers.get('CF-Connecting-IP') || 'unknown') + (req.cf && req.cf.country ? ' (' + req.cf.country + ')' : '') + '.\n' +
     'Policy shown before payment: full stay incl. 13% VAT charged at booking; cancel at least ' + days + ' days before arrival for a full refund; ' +
     'within ' + days + ' days, no-shows and early departures non-refundable.\nStays: ' + stays + '.';
+}
+// "Marketing source" lines for the reservation, from the browser's first/latest touch (attribution.js).
+// Everything is clipped and stripped to plain text: it comes from the browser, so trust none of it.
+function sourceRecord(src) {
+  if (!src || typeof src !== 'object') return '';
+  const t = (v, n = 80) => String(v == null ? '' : v).replace(/[^\w .,:/@#%+=()&?~|'-]/g, '').trim().slice(0, n);
+  const line = (x) => {
+    if (!x || typeof x !== 'object' || !x.source) return '';
+    const parts = [t(x.source) + ' / ' + (t(x.medium) || '(none)')];
+    if (x.campaign) parts.push('campaign ' + t(x.campaign));
+    if (x.term) parts.push('keyword ' + t(x.term));
+    if (x.content) parts.push('ad ' + t(x.content));
+    if (x.referrer && x.referrer !== x.source) parts.push('from ' + t(x.referrer));
+    if (x.landing) parts.push('landed on ' + t(x.landing, 60));
+    const click = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid'].find((k) => x[k]);
+    if (click) parts.push(click + ' ' + t(x[click], 120));
+    if (x.at) parts.push(t(x.at, 10));
+    return parts.join(' · ');
+  };
+  const last = line(src.last), first = line(src.first);
+  if (!last && !first) return '';
+  let out = '--- Marketing source (website) ---\nLatest visit: ' + (last || first);
+  if (last && first && first !== last) out += '\nFirst visit: ' + first;
+  return out.slice(0, 700);
 }
 function safeParse(t) { try { return JSON.parse(t); } catch { return t; } }
 function clampInt(v, d, lo, hi) { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; }
