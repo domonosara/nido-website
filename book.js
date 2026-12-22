@@ -264,6 +264,10 @@ function renderSummary() {
 // Meta browser IDs (set by the pixel on the homepage), passed to the booking server for the Purchase event.
 const metaCookies = () => { const g = (n) => (document.cookie.match('(?:^|; )' + n + '=([^;]*)') || [])[1]; const enc = (v) => { try { return v ? btoa(decodeURIComponent(v)) : undefined; } catch (e) { return undefined; } }; return { fbp: enc(g('_fbp')), fbc: enc(g('_fbc')) }; };  // base64: the raw cookies hold 13-digit timestamps the Worker's card-number guard could mistake for a card
 
+// Where the guest came from (attribution.js), base64 like the Meta cookies: gclids, referrers and
+// timestamps can hold long digit runs the Worker's card-number guard would reject.
+const sourceB64 = () => { try { const s = window.nidoSource && window.nidoSource(); return s ? btoa(unescape(encodeURIComponent(JSON.stringify(s)))) : undefined; } catch (e) { return undefined; } };
+
 // ---------- Turnstile (bot / card-testing protection) ----------
 function mountTurnstile() {
   if (!CFG.turnstileSiteKey || st.tsWidget !== null) return;
@@ -352,7 +356,7 @@ $('bk-pay').addEventListener('submit', async (e) => {
       method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         items: st.cart.map((c) => ({ startDate: c.stay.start, endDate: c.stay.end, adults: c.stay.adults, unitKey: c.group.key, rateTypeId: c.offer.rateTypeId })),
-        nonceId, acceptedTerms: true, meta: metaCookies(), source: (window.nidoSource && window.nidoSource()) || null, turnstileToken: turnstileToken(), specialRequests: $('g-notes').value,
+        nonceId, acceptedTerms: true, meta: metaCookies(), source: sourceB64(), turnstileToken: turnstileToken(), specialRequests: $('g-notes').value,
         customer: { firstName: $('g-first').value, lastName: $('g-last').value, email: $('g-email').value, phone: $('g-phone').value,
           streetAddress: $('g-street').value, locality: $('g-city').value, region: $('g-region').value, postalCode: $('g-postal').value,
           country: $('g-country').value, agreedToMarketingEmails: $('g-mkt').checked },

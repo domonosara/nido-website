@@ -143,7 +143,7 @@ export default {
           dietaryRestrictions: termsRecord(items, req, env),
         };
         // Where the guest came from (attribution.js on the site): appended to the same staff-only field.
-        const srcText = sourceRecord(b.source);
+        const srcText = sourceRecord(decodeSource(b.source));
         if (srcText) body.dietaryRestrictions += '\n\n' + srcText;
         let cr = await think(`/v1/hotels/${hotel}/reservations`, { method: 'POST', body: JSON.stringify(body) });
         let text = await cr.text();
@@ -208,11 +208,16 @@ function termsRecord(items, req, env) {
     'Policy shown before payment: full stay incl. 13% VAT charged at booking; cancel at least ' + days + ' days before arrival for a full refund; ' +
     'within ' + days + ' days, no-shows and early departures non-refundable.\nStays: ' + stays + '.';
 }
+// The browser sends the source as base64 JSON (see book.js sourceB64). Bad input = no source, never an error.
+function decodeSource(v) {
+  if (typeof v !== 'string' || v.length > 4000) return null;
+  try { return JSON.parse(decodeURIComponent(escape(atob(v)))); } catch { return null; }
+}
 // "Marketing source" lines for the reservation, from the browser's first/latest touch (attribution.js).
 // Everything is clipped and stripped to plain text: it comes from the browser, so trust none of it.
 function sourceRecord(src) {
   if (!src || typeof src !== 'object') return '';
-  const t = (v, n = 80) => String(v == null ? '' : v).replace(/[^\w .,:/@#%+=()&?~|'-]/g, '').trim().slice(0, n);
+  const t = (v, n = 80) => String(v == null ? '' : v).replace(/[^\p{L}\p{N} .,:/@#%+=()&?~|'_-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
   const line = (x) => {
     if (!x || typeof x !== 'object' || !x.source) return '';
     const parts = [t(x.source) + ' / ' + (t(x.medium) || '(none)')];
